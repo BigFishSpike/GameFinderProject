@@ -4,9 +4,9 @@ namespace GameFinder.Services.Interfaces
 {
     public interface IGameService
     {
-        Task<IEnumerable<GameDto>> GetGamesList(int entities);
+        Task<PagedResultDto<GameDto>> GetGamesList(int page, int pageSize);
 
-        Task<IEnumerable<GameDto>> FindGames(GameFindDto userRequests);
+        Task<PagedResultDto<GameDto>> FindGames(GameFindDto userRequest, int page, int pageSize);
 
         Task<GameDetailsDto?> GetGameDetails(int id);
 

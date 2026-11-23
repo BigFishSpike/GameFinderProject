@@ -160,6 +160,7 @@ body {
     color: #f4ff5f;
     letter-spacing: 2px;
     text-shadow: 2px 1px 2px #d946c4;
+
 }
 
 .nav-tabs {
@@ -315,4 +316,21 @@ h5 {
 
 .carousel-heading {
     min-height: 100px;
+}
+
+.active > .page-link {
+    background-color: rgb(254, 207, 95);
+    color: rgb(17, 37, 74)
+}
+.page-link {
+    background: rgb(5, 120, 187);
+    color: rgb(33, 255, 15);
+}
+.disabled > .page-link, .page-link.disabled {
+    background: rgb(206, 223, 255);
+    color: rgb(131, 131, 140);
+}
+.pagination .page-link:hover {
+    background-color: #00d0ff;  
+    color: #ff8ef9;
 }

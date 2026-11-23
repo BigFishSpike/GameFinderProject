@@ -10,7 +10,7 @@
 
         public static class ApplicationConstants
         {
-            public const int EntitiesPerPage = 40;
+            public const int EntitiesPerPage = 20;
 
             public const string ApplicationDateFormat = "dd/MM/yyyy";
 

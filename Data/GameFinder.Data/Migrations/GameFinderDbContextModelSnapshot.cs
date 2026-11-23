@@ -195,6 +195,231 @@ namespace GameFinder.Data.Migrations
                             ImageUrl = "https://m.media-amazon.com/images/M/MV5BMGIwMWJmYmEtMGZlMy00ZDc3LWI5YTktYWM0NjkxMDkyZjNjXkEyXkFqcGc@._V1_.jpg",
                             Name = "Viscera Cleanup Detail",
                             ReleaseDate = new DateOnly(2015, 10, 23)
+                        },
+                        new
+                        {
+                            Id = 16,
+                            Description = ".",
+                            GenreId = 1,
+                            ImageUrl = "https://upload.wikimedia.org/wikipedia/en/1/15/The_Elder_Scrolls_V_Skyrim_cover.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+                            Name = "For The King",
+                            ReleaseDate = new DateOnly(2018, 4, 19)
+                        },
+                        new
+                        {
+                            Id = 17,
+                            Description = "Attention! Do you like mining, dwarves, and killing loads of alien bugs? Then congratulations, miner, you've been assigned to the Deep Rock Galactic space rig to help your fellow dwarves in their mission - to dig where no other dwarf could before you, and obtain any and all valuables. Now, it's time for you to ROCK AND STONE!",
+                            GenreId = 2,
+                            ImageUrl = "https://assets1.ignimgs.com/2017/06/29/black-rock-galactic-button-1-1498762536061.jpg",
+                            Name = "Deep Rock Galactic",
+                            ReleaseDate = new DateOnly(2020, 5, 13)
+                        },
+                        new
+                        {
+                            Id = 18,
+                            Description = "You're a man on a mission. And your mission is to save your daughter's life. And to do that, you have to work for the mafia and to their dirty work. Literally. ",
+                            GenreId = 5,
+                            ImageUrl = "https://store-images.s-microsoft.com/image/apps.62899.13641013102004887.bf107aae-94c4-457f-a84e-5bd21f71f809.e0e97ecd-de05-428b-8a35-d2cc77d7e574",
+                            Name = "Crime Scene Cleaner",
+                            ReleaseDate = new DateOnly(2024, 8, 14)
+                        },
+                        new
+                        {
+                            Id = 19,
+                            Description = "Big robots, big guns, and big action. Titanfall 2 features an unforgettable single-player campaign, as well as an active multiplayer base even 10+ years past its release date. Jump into your Titan, Pilot, and experience combat like never before.",
+                            GenreId = 2,
+                            ImageUrl = "https://upload.wikimedia.org/wikipedia/en/1/13/Titanfall_2.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+                            Name = "Titanfall 2",
+                            ReleaseDate = new DateOnly(2016, 10, 28)
+                        },
+                        new
+                        {
+                            Id = 20,
+                            Description = "Do you dare venture into the lands of Baldur's Gate, and emerge as it's savior? Or perhaps its worst nightmare? Gather your party, or give in to the Dark Urge and murder everyone in your path. Choose your side, play how you want, and experience an adventure beyond your wildest fantasies.",
+                            GenreId = 1,
+                            ImageUrl = "https://m.media-amazon.com/images/M/MV5BN2I0N2Y3MWUtNjJiNy00NjRjLWE4ZTctOTQ2YWVhM2VhMTM4XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
+                            Name = "Baldur's Gate 3",
+                            ReleaseDate = new DateOnly(2023, 8, 3)
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Description = "Do you like teamplay? Do you like to play shooters that also have multiple classes? But most importantly, do you like hats? Play this bizarre, incredible, and hat-filled gem of a game and see what you've been missing all your life.",
+                            GenreId = 2,
+                            ImageUrl = "https://upload.wikimedia.org/wikipedia/en/5/5f/Tf2_standalonebox.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+                            Name = "Team Fortress 2",
+                            ReleaseDate = new DateOnly(2007, 10, 10)
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Description = "Were you a kid obsessed with dinosaurs? Then look no further, because you can finally live out your childhood dreams of riding anything from a raptor to a T-rex, all while shooting a gun.",
+                            GenreId = 4,
+                            ImageUrl = "https://store-images.s-microsoft.com/image/apps.59714.13510798887668935.dd5aba3c-2510-4856-87c8-291c488c036b.dd69ce1c-581f-4517-9e9e-977fb6394b87",
+                            Name = "ARK: Survival Evolved",
+                            ReleaseDate = new DateOnly(2017, 8, 27)
+                        },
+                        new
+                        {
+                            Id = 23,
+                            Description = "Magical, roguelike, and full of crazy action. Grab a friend and jump into this action-packed, spell-slinging adventure of a lifetime!",
+                            GenreId = 3,
+                            ImageUrl = "https://howlongtobeat.com/games/26294_Wizard_of_legend.jpg",
+                            Name = "Wizard of Legend",
+                            ReleaseDate = new DateOnly(2018, 5, 15)
+                        },
+                        new
+                        {
+                            Id = 24,
+                            Description = "Tactics and teamplay is everything in this team shooter - find your operator, grab your weapon of choice, and outsmart your enemy as you navigate through the destruction and chaos.",
+                            GenreId = 2,
+                            ImageUrl = "https://upload.wikimedia.org/wikipedia/en/4/47/Tom_Clancy%27s_Rainbow_Six_Siege_cover_art.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+                            Name = "Tom Clancy's Rainbow Sig Siege",
+                            ReleaseDate = new DateOnly(2015, 12, 1)
+                        },
+                        new
+                        {
+                            Id = 25,
+                            Description = "Reject. Prisoner. And final hope of Tertium. This is what you are. Now go forth, gather your fellow prisoners, and squash the rising Chaos.",
+                            GenreId = 2,
+                            ImageUrl = "https://upload.wikimedia.org/wikipedia/en/6/6f/Darktide_art.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+                            Name = "Warhammer 40,000: Darktide",
+                            ReleaseDate = new DateOnly(2022, 11, 30)
+                        },
+                        new
+                        {
+                            Id = 26,
+                            Description = "Lead the members of Expedition 33, explore an unforgettable tale, and prepare to cry a lot in this award-winning game of interwoven hope and despair.",
+                            GenreId = 1,
+                            ImageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQC51ObPrpGXz3fInxrDCppczdfexgXkeAwTsYXHWaFgJwE2SRfBFLgRg1m&s=10",
+                            Name = "Clair Obscur: Expedition 33",
+                            ReleaseDate = new DateOnly(2025, 4, 24)
+                        },
+                        new
+                        {
+                            Id = 27,
+                            Description = "Drive. Survive. Repeat. Experience horror, the thrill of driving under pressure, and keep your car intact within the anomaly-infested Pacific Northwest.",
+                            GenreId = 4,
+                            ImageUrl = "https://store-images.s-microsoft.com/image/apps.9028.14342694787118182.96ac9113-88e6-4c27-822e-b852c773b5cc.479a98da-1b02-4315-86a1-a5df93ed489a",
+                            Name = "Pacific Drive",
+                            ReleaseDate = new DateOnly(2024, 2, 22)
+                        },
+                        new
+                        {
+                            Id = 28,
+                            Description = "Stranded upon a floating piece of debris, in the middle of a flooded planet Earth, with only an old plastic hook, and a shark circling around you, can you make it out intact? Survive alone, or with your friends, but don't dally; because that shark is hungry, and you're looking mighty delicious.",
+                            GenreId = 4,
+                            ImageUrl = "https://m.media-amazon.com/images/M/MV5BZGY0NzU1NjktZDI0Yy00MDk5LWE1MGEtYTdjNGRmOTdjYTI5XkEyXkFqcGc@._V1_.jpg",
+                            Name = "Raft",
+                            ReleaseDate = new DateOnly(2018, 5, 23)
+                        },
+                        new
+                        {
+                            Id = 29,
+                            Description = "Run fast. Soar through the air. Master your landings. Haste is all about outrunning the end of the universe as you know it, all while grabbing upgrades and doing it in style!",
+                            GenreId = 3,
+                            ImageUrl = "https://thumb.wikimedia.org/wikipedia/en/thumb/0/0c/Witcher_3_cover_art.jpg/250px-Witcher_3_cover_art.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+                            Name = "Haste",
+                            ReleaseDate = new DateOnly(2025, 4, 1)
+                        },
+                        new
+                        {
+                            Id = 30,
+                            Description = "Take your family on a trip!.. To save the world from Corruption! Pick the family member that you want to tackle this unforgiving world with, and go forth! But are you willing to sacrifice everything, no matter the cost?",
+                            GenreId = 3,
+                            ImageUrl = "https://store-images.s-microsoft.com/image/apps.31185.14624995180811495.ed8baa2c-5b60-4b87-b24d-f01c862ad94c.f7523191-7163-419b-b7cd-9f70c3b86c16",
+                            Name = "Children of Morta",
+                            ReleaseDate = new DateOnly(2019, 9, 3)
+                        },
+                        new
+                        {
+                            Id = 31,
+                            Description = "If you were a dinosaur kid, but also into archaeology - well this should be your jam! Grab some bones, build up a proper dinosaur skeleton, and showcase it in a museum! Indiana Jones would be proud.",
+                            GenreId = 5,
+                            ImageUrl = "https://cdn.impress.games/presskits/908bafdc521ffbcc7f808627c75e882b/box-art.jpg?t=1789748659552&w=640",
+                            Name = "DinoBones: Tidy Up the Museum",
+                            ReleaseDate = new DateOnly(2026, 9, 25)
+                        },
+                        new
+                        {
+                            Id = 32,
+                            Description = "The ocean is polluted with garbage! But not to worry, because you're assigned as its cleaner and custodian! Pick up all the trash, recycle it, and feed axolotls in this adorable ocean clean-up adventure!",
+                            GenreId = 5,
+                            ImageUrl = "https://assets-prd.ignimgs.com/2022/12/06/loddlenaut-button-1670371038915.jpg",
+                            Name = "Loddlenaut",
+                            ReleaseDate = new DateOnly(2023, 11, 16)
+                        },
+                        new
+                        {
+                            Id = 33,
+                            Description = "Ever watch those TV shows about house renovation and think 'pfft I can do that' - well now you can, and prove it to boot! Become a one-man house renovation crew, and sell the house at a profit! Show those wanna-be TV people how it's done!",
+                            GenreId = 5,
+                            ImageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRpKYXT_frdWBFZ36p_iWxNQJYsNzRDPqRRp7JAQOHWSQjvmxclXHQ1kDQ&s=10",
+                            Name = "House Flipper",
+                            ReleaseDate = new DateOnly(2018, 5, 17)
+                        },
+                        new
+                        {
+                            Id = 34,
+                            Description = "An arsenal of weapons, a myriad of monsters, and one hunter(or up to 4) to fight them(the monsters, that is). Also, there are cats that cook amazing-looking food.",
+                            GenreId = 1,
+                            ImageUrl = "https://upload.wikimedia.org/wikipedia/en/1/1b/Monster_Hunter_World_cover_art.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+                            Name = "Monster Hunter World",
+                            ReleaseDate = new DateOnly(2018, 8, 8)
+                        },
+                        new
+                        {
+                            Id = 35,
+                            Description = "A steampunk world where Bioshock meets communist Russia, and for some reason has a very thirsty talking fridge. Plus, robot ballerinas.",
+                            GenreId = 2,
+                            ImageUrl = "https://thumb.wikimedia.org/wikipedia/en/thumb/d/d3/Atomic_Heart_cover.jpg/250px-Atomic_Heart_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
+                            Name = "Atomic Heart",
+                            ReleaseDate = new DateOnly(2023, 2, 21)
+                        },
+                        new
+                        {
+                            Id = 36,
+                            Description = "It's crazy, it's time-stopping, it makes you feel like John Wick, it's SUPER.HOT.",
+                            GenreId = 2,
+                            ImageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0ac08dWw9Mfj8yqjmnQQHsR3YiYXFtj-F9bDUUE44hMiah7G9Vn23y7B9&s=10",
+                            Name = "SUPERHOT",
+                            ReleaseDate = new DateOnly(2016, 2, 25)
+                        },
+                        new
+                        {
+                            Id = 37,
+                            Description = "In the world of the Constant, you play as a character that speaks in music tones, and try not to.. Well, starve. But also not go insane. And also fight the encroaching darkness. And you could do it alone, or with friends.",
+                            GenreId = 4,
+                            ImageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRFvRxyRSoh6lst3ITtMpqnc-kS1qnBRCxMxF7Auy-UEP5dJRFwqT7nIa9A&s=10",
+                            Name = "Don't Starve Together",
+                            ReleaseDate = new DateOnly(2014, 12, 15)
+                        },
+                        new
+                        {
+                            Id = 38,
+                            Description = "A small game about cleaning up the ocean's oil waste. Recycle, earn money, and upgrade your little tugboat as you fix the mistakes of evil oil companies and save the sea life!",
+                            GenreId = 5,
+                            ImageUrl = "https://cdn.impress.games/presskits/734c34cac3271f1cc6fe3aed1aac7e0a/logos/6.png?t=1740750272&w=1920",
+                            Name = "Spilled!",
+                            ReleaseDate = new DateOnly(2025, 3, 26)
+                        },
+                        new
+                        {
+                            Id = 39,
+                            Description = "Gamble with your life to escape, or die trying. Collect trinkets to help even the odds, or at least attempt to do so; but don't forget - the house always wins.",
+                            GenreId = 3,
+                            ImageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSI9_aZ2O7mapnp5iXXvIC4aEJNi6AiR3OU_4cPJv5psw&s=10",
+                            Name = "Cloverpit",
+                            ReleaseDate = new DateOnly(2025, 4, 10)
+                        },
+                        new
+                        {
+                            Id = 40,
+                            Description = "Tactics, retro-style graphics, and tons of roguelike(or lite) elements. Find your favorite combos, defend the Mainframe, and destroy the intruders.",
+                            GenreId = 3,
+                            ImageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQiZ14x-mlkbKwqzdy60E4muqYtMwkjiQScAaVTcf9w8yl5Agf82lMjY4I&s=10",
+                            Name = "Mainframe Defenders",
+                            ReleaseDate = new DateOnly(2020, 2, 25)
                         });
                 });
 
@@ -375,6 +600,326 @@ namespace GameFinder.Data.Migrations
                         {
                             GameId = 15,
                             Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 16,
+                            Difficulty = 1
+                        },
+                        new
+                        {
+                            GameId = 16,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 16,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 17,
+                            Difficulty = 1
+                        },
+                        new
+                        {
+                            GameId = 17,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 17,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 17,
+                            Difficulty = 4
+                        },
+                        new
+                        {
+                            GameId = 18,
+                            Difficulty = 0
+                        },
+                        new
+                        {
+                            GameId = 18,
+                            Difficulty = 1
+                        },
+                        new
+                        {
+                            GameId = 18,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 18,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 19,
+                            Difficulty = 1
+                        },
+                        new
+                        {
+                            GameId = 19,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 19,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 19,
+                            Difficulty = 4
+                        },
+                        new
+                        {
+                            GameId = 20,
+                            Difficulty = 1
+                        },
+                        new
+                        {
+                            GameId = 20,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 20,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 20,
+                            Difficulty = 4
+                        },
+                        new
+                        {
+                            GameId = 21,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 22,
+                            Difficulty = 1
+                        },
+                        new
+                        {
+                            GameId = 22,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 22,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 23,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 23,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 24,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 25,
+                            Difficulty = 1
+                        },
+                        new
+                        {
+                            GameId = 25,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 25,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 26,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 27,
+                            Difficulty = 1
+                        },
+                        new
+                        {
+                            GameId = 27,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 27,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 28,
+                            Difficulty = 0
+                        },
+                        new
+                        {
+                            GameId = 28,
+                            Difficulty = 1
+                        },
+                        new
+                        {
+                            GameId = 28,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 28,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 29,
+                            Difficulty = 1
+                        },
+                        new
+                        {
+                            GameId = 29,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 29,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 30,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 30,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 31,
+                            Difficulty = 0
+                        },
+                        new
+                        {
+                            GameId = 31,
+                            Difficulty = 1
+                        },
+                        new
+                        {
+                            GameId = 31,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 31,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 32,
+                            Difficulty = 0
+                        },
+                        new
+                        {
+                            GameId = 33,
+                            Difficulty = 0
+                        },
+                        new
+                        {
+                            GameId = 33,
+                            Difficulty = 1
+                        },
+                        new
+                        {
+                            GameId = 34,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 34,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 34,
+                            Difficulty = 4
+                        },
+                        new
+                        {
+                            GameId = 35,
+                            Difficulty = 1
+                        },
+                        new
+                        {
+                            GameId = 35,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 35,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 36,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 36,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 37,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 37,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 38,
+                            Difficulty = 0
+                        },
+                        new
+                        {
+                            GameId = 39,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 39,
+                            Difficulty = 3
+                        },
+                        new
+                        {
+                            GameId = 40,
+                            Difficulty = 2
+                        },
+                        new
+                        {
+                            GameId = 40,
+                            Difficulty = 3
                         });
                 });
 
@@ -489,6 +1034,161 @@ namespace GameFinder.Data.Migrations
                         new
                         {
                             GameId = 15,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 16,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 17,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 18,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 19,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 19,
+                            Mode = 1
+                        },
+                        new
+                        {
+                            GameId = 20,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 21,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 21,
+                            Mode = 1
+                        },
+                        new
+                        {
+                            GameId = 22,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 22,
+                            Mode = 1
+                        },
+                        new
+                        {
+                            GameId = 22,
+                            Mode = 2
+                        },
+                        new
+                        {
+                            GameId = 23,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 23,
+                            Mode = 1
+                        },
+                        new
+                        {
+                            GameId = 24,
+                            Mode = 1
+                        },
+                        new
+                        {
+                            GameId = 24,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 25,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 26,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 27,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 28,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 29,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 30,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 31,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 32,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 33,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 34,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 35,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 36,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 37,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 38,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 39,
+                            Mode = 0
+                        },
+                        new
+                        {
+                            GameId = 40,
                             Mode = 0
                         });
                 });
@@ -653,6 +1353,11 @@ namespace GameFinder.Data.Migrations
                         },
                         new
                         {
+                            GameId = 14,
+                            PlayerOption = 3
+                        },
+                        new
+                        {
                             GameId = 15,
                             PlayerOption = 0
                         },
@@ -665,6 +1370,241 @@ namespace GameFinder.Data.Migrations
                         {
                             GameId = 15,
                             PlayerOption = 2
+                        },
+                        new
+                        {
+                            GameId = 15,
+                            PlayerOption = 3
+                        },
+                        new
+                        {
+                            GameId = 16,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 16,
+                            PlayerOption = 1
+                        },
+                        new
+                        {
+                            GameId = 16,
+                            PlayerOption = 2
+                        },
+                        new
+                        {
+                            GameId = 16,
+                            PlayerOption = 3
+                        },
+                        new
+                        {
+                            GameId = 17,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 17,
+                            PlayerOption = 2
+                        },
+                        new
+                        {
+                            GameId = 17,
+                            PlayerOption = 3
+                        },
+                        new
+                        {
+                            GameId = 18,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 19,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 19,
+                            PlayerOption = 3
+                        },
+                        new
+                        {
+                            GameId = 20,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 20,
+                            PlayerOption = 1
+                        },
+                        new
+                        {
+                            GameId = 20,
+                            PlayerOption = 2
+                        },
+                        new
+                        {
+                            GameId = 20,
+                            PlayerOption = 3
+                        },
+                        new
+                        {
+                            GameId = 21,
+                            PlayerOption = 3
+                        },
+                        new
+                        {
+                            GameId = 22,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 22,
+                            PlayerOption = 3
+                        },
+                        new
+                        {
+                            GameId = 23,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 23,
+                            PlayerOption = 1
+                        },
+                        new
+                        {
+                            GameId = 24,
+                            PlayerOption = 3
+                        },
+                        new
+                        {
+                            GameId = 25,
+                            PlayerOption = 3
+                        },
+                        new
+                        {
+                            GameId = 26,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 27,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 28,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 28,
+                            PlayerOption = 2
+                        },
+                        new
+                        {
+                            GameId = 28,
+                            PlayerOption = 3
+                        },
+                        new
+                        {
+                            GameId = 29,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 29,
+                            PlayerOption = 2
+                        },
+                        new
+                        {
+                            GameId = 29,
+                            PlayerOption = 3
+                        },
+                        new
+                        {
+                            GameId = 30,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 30,
+                            PlayerOption = 1
+                        },
+                        new
+                        {
+                            GameId = 30,
+                            PlayerOption = 2
+                        },
+                        new
+                        {
+                            GameId = 31,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 32,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 33,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 34,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 34,
+                            PlayerOption = 2
+                        },
+                        new
+                        {
+                            GameId = 34,
+                            PlayerOption = 3
+                        },
+                        new
+                        {
+                            GameId = 35,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 36,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 37,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 37,
+                            PlayerOption = 2
+                        },
+                        new
+                        {
+                            GameId = 37,
+                            PlayerOption = 3
+                        },
+                        new
+                        {
+                            GameId = 38,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 39,
+                            PlayerOption = 0
+                        },
+                        new
+                        {
+                            GameId = 40,
+                            PlayerOption = 0
                         });
                 });
 

@@ -127,6 +127,10 @@
             },
             new GamePlayerOption
             {
+                GameId = 14, PlayerOption = PlayerOption.Multiplayer
+            },
+            new GamePlayerOption
+            {
                 GameId = 15, PlayerOption = PlayerOption.Singleplayer
             },   
             new GamePlayerOption
@@ -136,6 +140,194 @@
             new GamePlayerOption
             {
                 GameId = 15, PlayerOption = PlayerOption.OnlineCoOp
+            }, 
+            new GamePlayerOption
+            {
+                GameId = 15, PlayerOption = PlayerOption.Multiplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 16, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 16, PlayerOption = PlayerOption.LocalCoOp
+            },
+            new GamePlayerOption
+            {
+                GameId = 16, PlayerOption = PlayerOption.OnlineCoOp
+            },
+            new GamePlayerOption
+            {
+                GameId = 16, PlayerOption = PlayerOption.Multiplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 17, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 17, PlayerOption = PlayerOption.OnlineCoOp
+            },
+            new GamePlayerOption
+            {
+                GameId = 17, PlayerOption = PlayerOption.Multiplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 18, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 19, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 19, PlayerOption = PlayerOption.Multiplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 20, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 20, PlayerOption = PlayerOption.LocalCoOp
+            },
+            new GamePlayerOption
+            {
+                GameId = 20, PlayerOption = PlayerOption.OnlineCoOp
+            },
+            new GamePlayerOption
+            {
+                GameId = 20, PlayerOption = PlayerOption.Multiplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 21, PlayerOption = PlayerOption.Multiplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 22, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 22, PlayerOption = PlayerOption.Multiplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 23, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 23, PlayerOption = PlayerOption.LocalCoOp
+            },
+            new GamePlayerOption
+            {
+                GameId = 24, PlayerOption = PlayerOption.Multiplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 25, PlayerOption = PlayerOption.Multiplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 26, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 27, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 28, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 28, PlayerOption = PlayerOption.OnlineCoOp
+            },
+            new GamePlayerOption
+            {
+                GameId = 28, PlayerOption = PlayerOption.Multiplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 29, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 29, PlayerOption = PlayerOption.OnlineCoOp
+            },
+            new GamePlayerOption
+            {
+                GameId = 29, PlayerOption = PlayerOption.Multiplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 30, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 30, PlayerOption = PlayerOption.LocalCoOp
+            },
+            new GamePlayerOption
+            {
+                GameId = 30, PlayerOption = PlayerOption.OnlineCoOp
+            },
+            new GamePlayerOption
+            {
+                GameId = 31, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 32, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 33, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 34, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 34, PlayerOption = PlayerOption.OnlineCoOp
+            },
+            new GamePlayerOption
+            {
+                GameId = 34, PlayerOption = PlayerOption.Multiplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 35, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 36, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 37, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 37, PlayerOption = PlayerOption.OnlineCoOp
+            },
+            new GamePlayerOption
+            {
+                GameId = 37, PlayerOption = PlayerOption.Multiplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 38, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 39, PlayerOption = PlayerOption.Singleplayer
+            },
+            new GamePlayerOption
+            {
+                GameId = 40, PlayerOption = PlayerOption.Singleplayer
             },
 
         };

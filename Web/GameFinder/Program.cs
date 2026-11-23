@@ -65,6 +65,8 @@ namespace GameFinder
             app.UseRouting();
             app.UseStaticFiles();
 
+            app.UseStatusCodePagesWithReExecute("/Home/NotFoundPage", "?statusCode={0}");
+
             app.UseAuthentication();
             app.UseAuthorization();
 

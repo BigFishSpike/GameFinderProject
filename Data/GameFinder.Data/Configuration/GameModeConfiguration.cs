@@ -89,6 +89,130 @@
             {
                 GameId = 15, Mode = Mode.PvE
             },
+            new GameMode
+            {
+                GameId = 16, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 17, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 18, Mode = Mode.PvE
+            }, 
+            new GameMode
+            {
+                GameId = 19, Mode = Mode.PvE
+            },  
+            new GameMode
+            {
+                GameId = 19, Mode = Mode.PvP
+            },
+            new GameMode
+            {
+                GameId = 20, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 21, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 21, Mode = Mode.PvP
+            },
+            new GameMode
+            {
+                GameId = 22, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 22, Mode = Mode.PvP
+            },
+            new GameMode
+            {
+                GameId = 22, Mode = Mode.PvPvE
+            },
+            new GameMode
+            {
+                GameId = 23, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 23, Mode = Mode.PvP
+            },
+            new GameMode
+            {
+                GameId = 24, Mode = Mode.PvP
+            },
+            new GameMode
+            {
+                GameId = 24, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 25, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 26, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 27, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 28, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 29, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 30, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 31, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 32, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 33, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 34, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 35, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 36, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 37, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 38, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 39, Mode = Mode.PvE
+            },
+            new GameMode
+            {
+                GameId = 40, Mode = Mode.PvE
+            },
 
         };
         public void Configure(EntityTypeBuilder<GameMode> builder)

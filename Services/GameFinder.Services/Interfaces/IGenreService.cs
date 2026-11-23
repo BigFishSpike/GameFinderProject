@@ -4,7 +4,9 @@
 
     public interface IGenreService
     {
-        Task<IEnumerable<GenreDto>> GenresGetList();
+        Task<PagedResultDto<GenreDto>> GenresGetList(int page, int pageSize);
+
+        Task<IEnumerable<GenreDto>> GenresGetAll();
 
         Task<GenreDetailsDto?> GenreGetDetails(int id); 
 

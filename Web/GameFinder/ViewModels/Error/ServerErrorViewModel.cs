@@ -1,6 +1,6 @@
-namespace GameFinder.ViewModels
+namespace GameFinder.ViewModels.Error
 {
-    public class ErrorViewModel
+    public class ServerErrorViewModel
     {
         public string? RequestId { get; set; }
 

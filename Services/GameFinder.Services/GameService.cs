@@ -15,14 +15,14 @@
             this.dbContext = dbContext;
         }
 
-        public async Task <IEnumerable<GameDto>> FindGames(GameFindDto criteria)
+
+        public async Task<PagedResultDto<GameDto>> FindGames(GameFindDto criteria, int page, int pageSize)
         {
             IQueryable<Game> findGames = dbContext.Games;
 
             if (!string.IsNullOrWhiteSpace(criteria.Genre))
             {
-                findGames = findGames
-                    .Where(g => g.Genre.Name == criteria.Genre);
+                findGames = findGames.Where(g => g.Genre.Name == criteria.Genre);
             }
 
             if (criteria.Difficulty.HasValue)
@@ -46,7 +46,13 @@
                     .Any(m => m.Mode == criteria.Mode.Value));
             }
 
-            return await findGames
+            int totalItems = await findGames.CountAsync();
+
+            List<GameDto> games = await findGames
+                .OrderBy(g => g.Name)
+                .ThenBy(g => g.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .Select(g => new GameDto
                 {
                     Id = g.Id,
@@ -55,23 +61,43 @@
                 })
                 .ToListAsync();
 
+            return new PagedResultDto<GameDto>
+            {
+                Items = games,
+                CurrentPage = page,
+                PageSize = pageSize,
+                TotalItems = totalItems,
+                TotalPages = (int)Math.Ceiling(totalItems / (double)pageSize)
+            };
         }
 
-        public async Task<IEnumerable<GameDto>> GetGamesList(int gamesPerPage)
+
+        public async Task<PagedResultDto<GameDto>> GetGamesList(int page, int pageSize)
         {
-            return await dbContext.Games
-               .OrderBy(g => g.GenreId)
-               .ThenBy(g => g.Id)
-               .ThenBy(g => g.Name)
-               .Take(gamesPerPage)
-               .Select(g => new GameDto()
-               {
-                   Id = g.Id,
-                   Name = g.Name,
-                   ImageUrl = g.ImageUrl,
-                   GenreName = g.Genre.Name,
-               })
-               .ToArrayAsync();
+            int totalItems = await dbContext.Games.CountAsync();
+
+            List<GameDto> games = await dbContext.Games
+                .OrderBy(g => g.GenreId)
+                .ThenBy(g => g.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(g => new GameDto()
+                {
+                    Id = g.Id,
+                    Name = g.Name,
+                    ImageUrl = g.ImageUrl,
+                    GenreName = g.Genre.Name,
+                })
+                .ToListAsync();
+
+            return new PagedResultDto<GameDto>
+            {
+                Items = games,
+                CurrentPage = page,
+                PageSize = pageSize,
+                TotalItems = totalItems,
+                TotalPages = (int)Math.Ceiling(totalItems / (double)pageSize)
+            };
         }
 
         public async Task<GameDetailsDto?> GetGameDetails(int id)

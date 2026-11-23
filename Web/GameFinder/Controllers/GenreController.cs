@@ -7,6 +7,8 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Rendering;
     using static Common.Constants.Roles;
+    using static Common.Constants.ApplicationConstants;
+
     public class GenreController : BaseController
     {
         private readonly IGenreService genreService;
@@ -19,20 +21,37 @@
         }
 
         [HttpGet]
-        public async Task <IActionResult> List()
+        public async Task<IActionResult> List(int page = 1)
         {
-            IEnumerable<GenreDto> genres = await genreService
-                .GenresGetList();
+            if (page < 1)
+            {
+                page = 1;
+            }
 
-            IEnumerable<GenreListViewModel> genreListViewModels = genres
-                .Select(g => new GenreListViewModel()
+            PagedResultDto<GenreDto> pagedGenres = await genreService.GenresGetList(page, EntitiesPerPage);
+
+            if (pagedGenres.TotalPages > 0 && page > pagedGenres.TotalPages)
+            {
+                return RedirectToAction(nameof(List), new {page = pagedGenres.TotalPages});
+            }
+
+            GenreListPageViewModel model = new GenreListPageViewModel
+            {
+                Genres = pagedGenres.Items
+                .Select(g => new GenreListViewModel
                 {
                     Id = g.Id,
                     Name = g.Name,
-                    ImageUrl = g.ImageUrl,
-                });
+                    ImageUrl = g.ImageUrl
+                })
+                .ToList(),
 
-            return View(genreListViewModels);
+                CurrentPage = pagedGenres.CurrentPage,
+                TotalPages = pagedGenres.TotalPages,
+                TotalItems = pagedGenres.TotalItems
+            };
+
+            return View(model);
         }
 
         [HttpGet]
@@ -257,7 +276,7 @@
                 return RedirectToAction(nameof(List));
             }
 
-            IEnumerable<GenreDto> genres = await genreService.GenresGetList();
+            IEnumerable<GenreDto> genres = await genreService.GenresGetAll();
 
             GenreDeleteViewModel model = new GenreDeleteViewModel
             {
@@ -312,7 +331,7 @@
 
         private async Task PopulateReplacementGenre(GenreDeleteViewModel model)
         {
-            IEnumerable<GenreDto> genres = await genreService.GenresGetList();
+            IEnumerable<GenreDto> genres = await genreService.GenresGetAll();
 
             model.ReplacementGenre = genres
                 .Where(g => g.Id != model.Id)

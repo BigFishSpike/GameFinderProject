@@ -15,11 +15,15 @@
             this.dbContext = dbContext;
         }
 
-        public async Task<IEnumerable<GenreDto>> GenresGetList()
+        public async Task<PagedResultDto<GenreDto>> GenresGetList(int page, int pageSize)
         {
-            return await dbContext.Genres
+            int totalItems = await dbContext.Genres.CountAsync();
+
+            List<GenreDto> genres = await dbContext.Genres
                 .OrderBy(g => g.Id)
                 .ThenBy(g => g.Name)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .Select(g => new GenreDto()
                 {
                     Id = g.Id,
@@ -27,6 +31,15 @@
                     ImageUrl = g.ImageUrl,
                 })
                 .ToListAsync();
+
+            return new PagedResultDto<GenreDto>
+            {
+                Items = genres,
+                CurrentPage = page,
+                PageSize = pageSize,
+                TotalItems = totalItems,
+                TotalPages = (int)Math.Ceiling(totalItems / (double)pageSize)
+            };
         }
 
         public async Task<GenreDetailsDto?> GenreGetDetails(int id)
@@ -149,6 +162,20 @@
             await dbContext.SaveChangesAsync();
 
             return true;
+        }
+
+        public async Task<IEnumerable<GenreDto>> GenresGetAll()
+        {
+            return await dbContext.Genres
+                .OrderBy(g => g.Id)
+                .ThenBy(g => g.Name)
+                .Select(g => new GenreDto()
+                {
+                    Id = g.Id,
+                    Name = g.Name,
+                    ImageUrl = g.ImageUrl,
+                })
+               .ToListAsync();
         }
     }
     

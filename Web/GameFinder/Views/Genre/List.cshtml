@@ -1,9 +1,12 @@
-﻿@model IEnumerable<GenreListViewModel>
+﻿@model GenreListPageViewModel
+
 @{    
     ViewData["Title"] = "Genres";
 }
+
 <h1 class ="text-center">Genres</h1>
 <hr />
+
 <p class="text-center">Want a specific genre? You're in the right place! And if you want to add a new genre, use the below button to do it!</p>
 
 @if (User.Identity?.IsAuthenticated == true)
@@ -18,9 +21,61 @@
 <div class = "flex-container">
 
 
-@foreach (GenreListViewModel genre in Model)
+@foreach (GenreListViewModel genre in Model.Genres)
 {
     <partial name="_GenresPartial" model="genre"/>
 }
 
 </div>
+
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Genre catalogue pagination">
+        <ul class="pagination justify-content-center mt-4">
+
+            @if (Model.CurrentPage > 1)
+            {
+                <li class="page-item">
+                    
+                    <a class="page-link" asp-controller="Genre" asp-action="List" asp-route-page="@(Model.CurrentPage - 1)"> Previous </a>  
+                    
+                </li>
+            }
+            else
+            {
+                <li class="page-item disabled"> 
+
+                    <span class="page-link">Previous</span>
+
+                </li>
+            }
+
+            @for (int pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+            {
+                <li class="page-item @(pageNumber == Model.CurrentPage ? "active" : "")">
+
+                    <a class="page-link" asp-controller="Genre" asp-action="List" asp-route-page="@pageNumber"> @pageNumber </a>
+
+                </li>
+            }
+
+            @if (Model.CurrentPage < Model.TotalPages)
+            {
+                <li class="page-item">
+
+                    <a class="page-link" asp-controller="Genre" asp-action="List" asp-route-page="@(Model.CurrentPage + 1)"> Next </a>
+
+                </li>
+            }
+            else
+            {
+                <li class="page-item disabled">
+
+                    <span class="page-link">Next</span>
+
+                </li>
+            }
+
+        </ul>
+    </nav>
+}

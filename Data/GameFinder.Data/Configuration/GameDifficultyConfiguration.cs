@@ -140,8 +140,263 @@
             new GameDifficulty 
             {
                 GameId = 15, Difficulty = Difficulty.Hard
-            }
-
+            },
+            new GameDifficulty
+            {
+                GameId = 16, Difficulty = Difficulty.Easy
+            },
+            new GameDifficulty
+            {
+                GameId = 16, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 16, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 17, Difficulty = Difficulty.Easy
+            },
+            new GameDifficulty
+            {
+                GameId = 17, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 17, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 17, Difficulty = Difficulty.Expert
+            }, 
+            new GameDifficulty
+            {
+                GameId = 18, Difficulty = Difficulty.Casual
+            }, 
+            new GameDifficulty
+            {
+                GameId = 18, Difficulty = Difficulty.Easy
+            },
+            new GameDifficulty
+            {
+                GameId = 18, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 18, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 19, Difficulty = Difficulty.Easy
+            },
+            new GameDifficulty
+            {
+                GameId = 19, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 19, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 19, Difficulty = Difficulty.Expert
+            },
+            new GameDifficulty
+            {
+                GameId = 20, Difficulty = Difficulty.Easy
+            },
+            new GameDifficulty
+            {
+                GameId = 20, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 20, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 20, Difficulty = Difficulty.Expert
+            },
+            new GameDifficulty
+            {
+                GameId = 21, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 22, Difficulty = Difficulty.Easy
+            },
+            new GameDifficulty
+            {
+                GameId = 22, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 22, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 23, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 23, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 24, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 25, Difficulty = Difficulty.Easy
+            },
+            new GameDifficulty
+            {
+                GameId = 25, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 25, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 26, Difficulty = Difficulty.Medium
+            }, 
+            new GameDifficulty
+            {
+                GameId = 27, Difficulty = Difficulty.Easy
+            },  
+            new GameDifficulty
+            {
+                GameId = 27, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 27, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 28, Difficulty = Difficulty.Casual
+            },
+            new GameDifficulty
+            {
+                GameId = 28, Difficulty = Difficulty.Easy
+            },
+            new GameDifficulty
+            {
+                GameId = 28, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 28, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 29, Difficulty = Difficulty.Easy
+            },
+            new GameDifficulty
+            {
+                GameId = 29, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 29, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 30, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 30, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 31, Difficulty = Difficulty.Casual
+            },
+            new GameDifficulty
+            {
+                GameId = 31, Difficulty = Difficulty.Easy
+            }, 
+            new GameDifficulty
+            {
+                GameId = 31, Difficulty = Difficulty.Medium
+            }, 
+            new GameDifficulty
+            {
+                GameId = 31, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 32, Difficulty = Difficulty.Casual
+            },
+            new GameDifficulty
+            {
+                GameId = 33, Difficulty = Difficulty.Casual
+            },
+            new GameDifficulty
+            {
+                GameId = 33, Difficulty = Difficulty.Easy
+            },
+            new GameDifficulty
+            {
+                GameId = 34, Difficulty = Difficulty.Medium
+            }, 
+            new GameDifficulty
+            {
+                GameId = 34, Difficulty = Difficulty.Hard
+            }, 
+            new GameDifficulty
+            {
+                GameId = 34, Difficulty = Difficulty.Expert
+            }, 
+            new GameDifficulty
+            {
+                GameId = 35, Difficulty = Difficulty.Easy
+            },
+            new GameDifficulty
+            {
+                GameId = 35, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 35, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 36, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 36, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 37, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 37, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 38, Difficulty = Difficulty.Casual
+            },
+            new GameDifficulty
+            {
+                GameId = 39, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 39, Difficulty = Difficulty.Hard
+            },
+            new GameDifficulty
+            {
+                GameId = 40, Difficulty = Difficulty.Medium
+            },
+            new GameDifficulty
+            {
+                GameId = 40, Difficulty = Difficulty.Hard
+            },
         };
 
         public void Configure(EntityTypeBuilder<GameDifficulty> builder)

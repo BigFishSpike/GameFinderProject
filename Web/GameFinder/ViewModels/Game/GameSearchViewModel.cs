@@ -19,5 +19,11 @@ namespace GameFinder.ViewModels.Game
         public List<GenreListViewModel> Genres { get; set; } = new List<GenreListViewModel>();
 
         public bool Searched { get; set; }
+
+        public int CurrentPage { get; set; } = 1;
+
+        public int TotalPages { get; set; }
+
+        public int TotalItems { get; set; }
     }
 }

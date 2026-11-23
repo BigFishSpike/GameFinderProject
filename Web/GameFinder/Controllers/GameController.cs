@@ -23,23 +23,34 @@
             this.userFavouriteService = userFavouriteService;
         }
 
-
         [HttpGet]
         [AllowAnonymous]
-        public async Task<IActionResult> List()
+        public async Task<IActionResult> List(int page = 1)
         {
-            IEnumerable<GameDto> games = await gameService.GetGamesList(EntitiesPerPage);
+            if (page < 1)
+            {
+                page = 1;
+            }
 
-            IEnumerable<GameListViewModel> gameListViewModels = games
-                .Select(g => new GameListViewModel()
+            PagedResultDto<GameDto> pagedGames = await gameService.GetGamesList(page, EntitiesPerPage);
+
+            GameListPageViewModel model = new GameListPageViewModel
+            {
+                Games = pagedGames.Items
+                .Select(g => new GameListViewModel
                 {
                     Id = g.Id,
                     Name = g.Name,
                     ImageUrl = g.ImageUrl,
-                    GenreName = g.GenreName,
+                    GenreName = g.GenreName
                 })
-                .ToList();
-            
+                .ToList(),
+
+                CurrentPage = pagedGames.CurrentPage,
+                TotalPages = pagedGames.TotalPages,
+                TotalItems = pagedGames.TotalItems
+            };
+
             string? userId = GetUserId();
 
             if (userId != null)
@@ -50,13 +61,13 @@
                     .Select(g => g.Id)
                     .ToHashSet();
 
-                foreach (GameListViewModel game in gameListViewModels)
+                foreach (GameListViewModel game in model.Games)
                 {
                     game.IsFavourite = favouriteGameIds.Contains(game.Id);
                 }
             }
 
-            return View(gameListViewModels);
+            return View(model);
         }
 
         [HttpGet]
@@ -113,13 +124,18 @@
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Search(GameSearchViewModel gameModel)
+        public async Task<IActionResult> Search(GameSearchViewModel gameModel, int page = 1)
         {
             if (!ModelState.IsValid)
             {
                 gameModel.Genres = await GetGenres();
 
                 return View(gameModel);
+            }
+
+            if (page < 1)
+            {
+                page = 1;
             }
 
             gameModel.Searched = true;
@@ -132,9 +148,17 @@
                 Difficulty = gameModel.Difficulty,
             };
 
-            IEnumerable<GameDto> gameDtos = await gameService.FindGames(userRequests);
+            PagedResultDto<GameDto> pagedGames = await gameService
+                .FindGames(userRequests, page,EntitiesPerPage);
 
-            gameModel.Games = gameDtos
+            if (pagedGames.TotalPages > 0 && page > pagedGames.TotalPages)
+            {
+                page = pagedGames.TotalPages;
+
+                pagedGames = await gameService.FindGames(userRequests, page, EntitiesPerPage);
+            }
+
+            gameModel.Games = pagedGames.Items
                 .Select(g => new GameListViewModel()
                 {
                     Id = g.Id,
@@ -142,9 +166,12 @@
                     ImageUrl = g.ImageUrl,
                     ShowGenre = false,
                 })
-                .Take(EntitiesPerPage)
                 .ToList();
-            
+
+            gameModel.CurrentPage = pagedGames.CurrentPage;
+            gameModel.TotalPages = pagedGames.TotalPages;
+            gameModel.TotalItems = pagedGames.TotalItems;
+
             string? userId = GetUserId();
 
             if (userId != null)
@@ -159,7 +186,6 @@
                 {
                     game.IsFavourite = favouriteGameIds.Contains(game.Id);
                 }
-
             }
 
             gameModel.Genres = await GetGenres();
@@ -482,7 +508,7 @@
 
         private async Task<List<GenreListViewModel>> GetGenres()
         {
-            IEnumerable<GenreDto> genres = await genreService.GenresGetList();
+            IEnumerable<GenreDto> genres = await genreService.GenresGetAll();
 
             return genres.Select(g => new GenreListViewModel
             {

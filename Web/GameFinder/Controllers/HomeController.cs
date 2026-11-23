@@ -2,7 +2,7 @@ namespace GameFinder.Controllers
 {
     using GameFinder.Services.DTOs;
     using GameFinder.Services.Interfaces;
-    using GameFinder.ViewModels;
+    using GameFinder.ViewModels.Error;
     using GameFinder.ViewModels.Game;
     using GameFinder.ViewModels.Genre;
     using GameFinder.ViewModels.Home;
@@ -25,11 +25,11 @@ namespace GameFinder.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
-            IEnumerable<GameDto> games = await gameService.GetGamesList(6);
+            PagedResultDto<GameDto> games = await gameService.GetGamesList(1, 6);
 
             HomeViewModel model = new HomeViewModel
             {
-                FeaturedGames = games
+                FeaturedGames = games.Items
                     .Select(g => new GameListViewModel
                     {
                         Id = g.Id,
@@ -40,7 +40,7 @@ namespace GameFinder.Controllers
                     .ToList()
             }; 
             
-            IEnumerable<GenreDto> genres = await genreService.GenresGetList();
+            IEnumerable<GenreDto> genres = await genreService.GenresGetAll();
 
             model.FeaturedGenres = genres
                 .Select(g => new GenreListViewModel
@@ -71,5 +71,30 @@ namespace GameFinder.Controllers
 
             return View(model);
         }
+
+        [AllowAnonymous]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error()
+        {
+            ServerErrorViewModel model = new ServerErrorViewModel
+            {
+                RequestId = System.Diagnostics.Activity.Current?.Id ?? HttpContext.TraceIdentifier
+            };
+
+            return View("Error", model);
+        }
+
+        [AllowAnonymous]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult NotFoundPage(int statusCode)
+        {
+            if (statusCode != 404)
+            {
+                return StatusCode(statusCode);
+            }
+
+            return View("NotFound");
+        }
     }
 }
+
