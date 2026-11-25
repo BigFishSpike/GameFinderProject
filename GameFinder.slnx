@@ -9,4 +9,5 @@
     <Project Path="Web/GameFinder/GameFinder.csproj" Id="689357f4-1e02-4ae5-916d-1b423a5c7824" />
   </Folder>
   <Project Path="GameFinder.Common/GameFinder.Common.csproj" Id="3218795c-07dc-4769-ac40-21b3b6d48423" />
+  <Project Path="GameFinder.Tests/GameFinder.Tests.csproj" Id="ff292208-4804-4fb9-af4b-4e101969b08d" />
 </Solution>

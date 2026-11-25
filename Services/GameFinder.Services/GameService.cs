@@ -153,7 +153,9 @@
                 {
                     PlayerOption = playerOption
                 })
-                .ToList(),Modes = gameDto.Modes
+                .ToList(),
+                Modes = gameDto.Modes
+                .Distinct()
                 .Select(mode => new GameMode
                 {
                     Mode = mode
