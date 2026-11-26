@@ -5,14 +5,19 @@
     using GameFinder.Services.DTOs;
     using GameFinder.Services.Interfaces;
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Logging;
 
     public class GenreService : IGenreService
     {
-        private readonly GameFinderDbContext dbContext;
+        //todo : caching genres
 
-        public GenreService(GameFinderDbContext dbContext)
+        private readonly GameFinderDbContext dbContext;
+        private readonly ILogger<GenreService> logger;
+
+        public GenreService(GameFinderDbContext dbContext, ILogger<GenreService> logger)
         {
             this.dbContext = dbContext;
+            this.logger = logger;
         }
 
         public async Task<PagedResultDto<GenreDto>> GenresGetList(int page, int pageSize)
@@ -32,6 +37,8 @@
                 })
                 .ToListAsync();
 
+            logger.LogDebug("Retrieved {GenreCount} genres on page {Page}.", genres.Count, page);
+
             return new PagedResultDto<GenreDto>
             {
                 Items = genres,
@@ -44,8 +51,8 @@
 
         public async Task<GenreDetailsDto?> GenreGetDetails(int id)
         {
-
-            return await dbContext.Genres
+            
+            GenreDetailsDto? genre = await dbContext.Genres
                 .Where(g => g.Id == id)
                 .Select(g => new GenreDetailsDto
                 {
@@ -67,6 +74,13 @@
                 })
                 .SingleOrDefaultAsync();
 
+            if (genre == null)
+            {
+                LogGenreNotFound(id, "retrieve");
+            }
+
+            return genre;
+
         }
 
         public async Task<int> GenreAdd(GenreAddDto genreDto)
@@ -76,6 +90,8 @@
 
             if (nameExists)
             {
+                logger.LogWarning("Genre creation was rejected because the name {GenreName} already exists.",genreDto.Name);
+
                 return 0;
             }
 
@@ -92,19 +108,24 @@
 
             await dbContext.SaveChangesAsync();
 
+            logger.LogInformation("Genre {GenreName} (ID: {GenreId}) was created by user {UserId}.", genre.Name, genre.Id, genre.CreatedByUserId);
+
             return genre.Id;
         }
+
         public async Task<bool> GenreEdit(GenreEditDto genreDto, string userId, bool isAdmin)
         {
             Genre? genre = await dbContext.Genres.SingleOrDefaultAsync(g => g.Id == genreDto.Id);
 
             if (genre == null)
             {
+                LogGenreNotFound(genreDto.Id, "update");
                 return false;
             }
 
             if (genre.CreatedByUserId != userId && !isAdmin)
             {
+                LogPermissionDenied(userId, genreDto.Id, "update");
                 return false;
             }
 
@@ -112,6 +133,8 @@
 
             if (nameExists)
             {
+                logger.LogWarning("Genre update was rejected because the name {GenreName} already exists.", genreDto.Name);
+
                 return false;
             }
 
@@ -120,6 +143,8 @@
             genre.ImageUrl = genreDto.ImageUrl;
 
             await dbContext.SaveChangesAsync();
+
+            logger.LogInformation("Genre {GenreName} (ID: {GenreId}) was updated by user {UserId}.", genre.Name, genre.Id, userId);
 
             return true;
         }
@@ -132,16 +157,19 @@
 
             if (genre == null)
             {
+                LogGenreNotFound(id, "delete");
                 return false;
             }
 
             if (genre.CreatedByUserId != userId && !isAdmin)
             {
+                LogPermissionDenied(userId, id, "delete");
                 return false;
             }
 
             if (id == replacementGenreId)
             {
+                logger.LogWarning("Genre {GenreId} could not be deleted because it was selected as its own replacement.", id);
                 return false;
             }
 
@@ -149,6 +177,7 @@
 
             if (replacementGenre == null)
             {
+                LogGenreNotFound(replacementGenreId, "get used as a replacement");
                 return false;
             }
 
@@ -161,12 +190,15 @@
 
             await dbContext.SaveChangesAsync();
 
+            logger.LogInformation("Genre {GenreName} (ID: {GenreId}) was deleted by user {UserId}. Games were reassigned to genre {ReplacementGenreId}.",
+                genre.Name, genre.Id, userId, replacementGenreId);
+
             return true;
         }
 
         public async Task<IEnumerable<GenreDto>> GenresGetAll()
         {
-            return await dbContext.Genres
+           List<GenreDto> genres = await dbContext.Genres
                 .OrderBy(g => g.Id)
                 .ThenBy(g => g.Name)
                 .Select(g => new GenreDto()
@@ -175,7 +207,21 @@
                     Name = g.Name,
                     ImageUrl = g.ImageUrl,
                 })
-               .ToListAsync();
+                .ToListAsync();
+            
+            logger.LogDebug("Retrieved all {GenreCount} genres.", genres.Count);
+
+            return genres;
+        }
+
+        private void LogGenreNotFound(int genreId, string operation)
+        {
+            logger.LogWarning("Genre with ID {GenreId} did not {Operation} because it was not found.", genreId, operation);
+        }
+
+        private void LogPermissionDenied(string userId, int genreId, string operation)
+        {
+            logger.LogWarning("User {UserId} attempted to {Operation} genre with ID {GenreId} but did not have permission.", userId, operation, genreId);
         }
     }
     
