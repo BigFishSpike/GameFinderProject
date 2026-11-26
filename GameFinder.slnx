@@ -3,6 +3,7 @@
     <Project Path="Data/GameFinder.Data/GameFinder.Data.csproj" Id="a05ff711-44e9-4bc1-9838-f108178d3f7c" />
   </Folder>
   <Folder Name="/Services/">
+    <File Path="Data/GameFinder.Data/GameFinderDbContext.cs" />
     <Project Path="Services/GameFinder.Services/GameFinder.Services.csproj" Id="18b08399-03a3-4ab7-a859-fe073843ea8e" />
   </Folder>
   <Folder Name="/Web/">
