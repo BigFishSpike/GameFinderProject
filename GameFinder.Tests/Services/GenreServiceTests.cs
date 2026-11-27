@@ -6,6 +6,7 @@
     using GameFinder.Services.DTOs;
     using GameFinder.Tests.Helpers;
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Logging.Abstractions;
     using NUnit.Framework;
 
     [TestFixture]
@@ -18,7 +19,7 @@
         public void SetUp()
         {
             dbContext = TestDbContextFactory.CreateInMemory();
-            genreService = new GenreService(dbContext);
+            genreService = new GenreService(dbContext, NullLogger<GenreService>.Instance);
         }
 
         [TearDown]
@@ -31,6 +32,12 @@
         private async Task SeedGenres(params Genre[] genres)
         {
             await dbContext.Genres.AddRangeAsync(genres);
+            await dbContext.SaveChangesAsync();
+        }
+
+        private async Task SeedGames(IEnumerable<Game> games)
+        {
+            await dbContext.Games.AddRangeAsync(games);
             await dbContext.SaveChangesAsync();
         }
 
@@ -232,6 +239,408 @@
             Assert.That(genres[0].Name, Is.EqualTo("RPG"));
         }
 
+        [Test]
+        public async Task GenreEditShouldUpdateGenreWhenUserIsOwner()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            genre.Description = "Old description";
+            genre.ImageUrl = "old-image.jpg";
+            genre.CreatedByUserId = "test-user-id";
 
+            await SeedGenres(genre);
+
+            GenreEditDto genreDto = new GenreEditDto
+            {
+                Id = 1,
+                Name = "Role-playing",
+                Description = "Updated description",
+                ImageUrl = "updated-image.jpg"
+            };
+
+            // Act
+            bool result = await genreService.GenreEdit(genreDto, "test-user-id", false);
+
+            // Assert
+            Assert.That(result, Is.True);
+
+            Genre? updatedGenre = await dbContext.Genres.SingleOrDefaultAsync(g => g.Id == 1);
+
+            Assert.That(updatedGenre, Is.Not.Null);
+            Assert.That(updatedGenre!.Name, Is.EqualTo("Role-playing"));
+            Assert.That(updatedGenre.Description, Is.EqualTo("Updated description"));
+            Assert.That(updatedGenre.ImageUrl, Is.EqualTo("updated-image.jpg"));
+            Assert.That(updatedGenre.CreatedByUserId, Is.EqualTo("test-user-id"));
+        }
+
+        [Test]
+        public async Task GenreEditShouldUpdateGenreWhenUserIsAdmin()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            genre.Description = "Old description";
+            genre.CreatedByUserId = "original-owner";
+
+            await SeedGenres(genre);
+
+            GenreEditDto genreDto = new GenreEditDto
+            {
+                Id = 1,
+                Name = "Role-playing",
+                Description = "Updated description",
+                ImageUrl = "updated-image.jpg"
+            };
+
+            // Act
+            bool result = await genreService.GenreEdit(genreDto, "admin-user", true);
+
+            // Assert
+            Assert.That(result, Is.True);
+
+            Genre? updatedGenre = await dbContext.Genres.SingleOrDefaultAsync(g => g.Id == 1);
+
+            Assert.That(updatedGenre, Is.Not.Null);
+            Assert.That(updatedGenre!.Name, Is.EqualTo("Role-playing"));
+            Assert.That(updatedGenre.Description, Is.EqualTo("Updated description"));
+            Assert.That(updatedGenre.CreatedByUserId, Is.EqualTo("original-owner"));
+        }
+
+        [Test]
+        public async Task GenreEditShouldReturnFalseWhenUserIsNotOwnerOrAdmin()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            genre.Description = "Original description";
+            genre.CreatedByUserId = "original-owner";
+
+            await SeedGenres(genre);
+
+            GenreEditDto genreDto = new GenreEditDto
+            {
+                Id = 1,
+                Name = "Updated RPG",
+                Description = "Updated description",
+                ImageUrl = "updated-image.jpg"
+            };
+
+            // Act
+            bool result = await genreService.GenreEdit(genreDto, "another-user", false);
+
+            // Assert
+            Assert.That(result, Is.False);
+
+            Genre? unchangedGenre = await dbContext.Genres.SingleOrDefaultAsync(g => g.Id == 1);
+
+            Assert.That(unchangedGenre, Is.Not.Null);
+            Assert.That(unchangedGenre!.Name, Is.EqualTo("RPG"));
+            Assert.That(unchangedGenre.Description, Is.EqualTo("Original description"));
+        }
+
+        [Test]
+        public async Task GenreEditShouldReturnFalseWhenGenreDoesNotExist()
+        {
+            // Arrange
+            GenreEditDto genreDto = new GenreEditDto
+            {
+                Id = 999,
+                Name = "Updated RPG",
+                Description = "Updated description",
+                ImageUrl = "updated-image.jpg"
+            };
+
+            // Act
+            bool result = await genreService.GenreEdit(genreDto, "test-user-id", false);
+
+            // Assert
+            Assert.That(result, Is.False);
+
+            int genresCount = await dbContext.Genres.CountAsync();
+
+            Assert.That(genresCount, Is.Zero);
+        }
+
+        [Test]
+        public async Task GenreEditShouldReturnFalseWhenNameAlreadyExists()
+        {
+            // Arrange
+            Genre genre1 = GameTestDataFactory.CreateGenre(1, "RPG");
+            genre1.CreatedByUserId = "test-user-id";
+
+            Genre genre2 = GameTestDataFactory.CreateGenre(2, "FPS");
+            genre2.CreatedByUserId = "test-user-id";
+
+            await SeedGenres(genre1, genre2);
+
+            GenreEditDto genreDto = new GenreEditDto
+            {
+                Id = 2,
+                Name = "RPG",
+                Description = "Updated description",
+                ImageUrl = "updated-image.jpg"
+            };
+
+            // Act
+            bool result = await genreService.GenreEdit(genreDto, "test-user-id", false);
+
+            // Assert
+            Assert.That(result, Is.False);
+
+            Genre? unchangedGenre = await dbContext.Genres.SingleOrDefaultAsync(g => g.Id == 2);
+
+            Assert.That(unchangedGenre, Is.Not.Null);
+            Assert.That(unchangedGenre!.Name, Is.EqualTo("FPS"));
+        }
+
+        [Test]
+        public async Task GenreEditShouldAllowExistingNameWhenEditingSameGenre()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            genre.CreatedByUserId = "test-user-id";
+
+            await SeedGenres(genre);
+
+            GenreEditDto genreDto = new GenreEditDto
+            {
+                Id = 1,
+                Name = "RPG",
+                Description = "Updated description",
+                ImageUrl = "updated-image.jpg"
+            };
+
+            // Act
+            bool result = await genreService.GenreEdit(genreDto, "test-user-id", false);
+
+            // Assert
+            Assert.That(result, Is.True);
+
+            Genre? updatedGenre = await dbContext.Genres.SingleOrDefaultAsync(g => g.Id == 1);
+
+            Assert.That(updatedGenre, Is.Not.Null);
+            Assert.That(updatedGenre!.Name, Is.EqualTo("RPG"));
+            Assert.That(updatedGenre.Description, Is.EqualTo("Updated description"));
+        }
+
+        [Test]
+        public async Task GenreDeleteShouldDeleteGenreWhenUserIsOwner()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            genre.CreatedByUserId = "test-user-id";
+
+            Genre replacementGenre = GameTestDataFactory.CreateGenre(2, "FPS");
+
+            await SeedGenres(genre, replacementGenre);
+
+            // Act
+            bool result = await genreService.GenreDelete(1, "test-user-id", 2, false);
+
+            // Assert
+            Assert.That(result, Is.True);
+
+            Genre? deletedGenre = await dbContext.Genres.SingleOrDefaultAsync(g => g.Id == 1);
+
+            Assert.That(deletedGenre, Is.Null);
+
+            Genre? existingReplacement = await dbContext.Genres.SingleOrDefaultAsync(g => g.Id == 2);
+
+            Assert.That(existingReplacement, Is.Not.Null);
+        }
+
+        [Test]
+        public async Task GenreDeleteShouldDeleteGenreWhenUserIsAdmin()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            genre.CreatedByUserId = "original-owner";
+
+            Genre replacementGenre = GameTestDataFactory.CreateGenre(2, "FPS");
+
+            await SeedGenres(genre, replacementGenre);
+
+            // Act
+            bool result = await genreService.GenreDelete(1, "admin-user", 2, true);
+
+            // Assert
+            Assert.That(result, Is.True);
+
+            Genre? deletedGenre = await dbContext.Genres.SingleOrDefaultAsync(g => g.Id == 1);
+
+            Assert.That(deletedGenre, Is.Null);
+
+            Genre? existingReplacement = await dbContext.Genres.SingleOrDefaultAsync(g => g.Id == 2);
+
+            Assert.That(existingReplacement, Is.Not.Null);
+        }
+
+        [Test]
+        public async Task GenreDeleteShouldReturnFalseWhenUserIsNotOwnerOrAdmin()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            genre.CreatedByUserId = "original-owner";
+
+            Genre replacementGenre = GameTestDataFactory.CreateGenre(2, "FPS");
+
+            await SeedGenres(genre, replacementGenre);
+
+            // Act
+            bool result = await genreService.GenreDelete(1, "another-user", 2, false);
+
+            // Assert
+            Assert.That(result, Is.False);
+
+            Genre? existingGenre = await dbContext.Genres.SingleOrDefaultAsync(g => g.Id == 1);
+
+            Assert.That(existingGenre, Is.Not.Null);
+            Assert.That(existingGenre!.Name, Is.EqualTo("RPG"));
+
+            int genresCount = await dbContext.Genres.CountAsync();
+
+            Assert.That(genresCount, Is.EqualTo(2));
+        }
+
+        [Test]
+        public async Task GenreDeleteShouldReturnFalseWhenGenreDoesNotExist()
+        {
+            // Arrange
+            Genre replacementGenre = GameTestDataFactory.CreateGenre(2, "FPS");
+
+            await SeedGenres(replacementGenre);
+
+            // Act
+            bool result = await genreService.GenreDelete(999, "test-user-id", 2, false);
+
+            // Assert
+            Assert.That(result, Is.False);
+
+            int genresCount = await dbContext.Genres.CountAsync();
+
+            Assert.That(genresCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public async Task GenreDeleteShouldReturnFalseWhenReplacementGenreIsSameAsGenreBeingDeleted()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            genre.CreatedByUserId = "test-user-id";
+
+            await SeedGenres(genre);
+
+            // Act
+            bool result = await genreService.GenreDelete(1, "test-user-id", 1, false);
+
+            // Assert
+            Assert.That(result, Is.False);
+
+            Genre? existingGenre = await dbContext.Genres.SingleOrDefaultAsync(g => g.Id == 1);
+
+            Assert.That(existingGenre, Is.Not.Null);
+            Assert.That(existingGenre!.Name, Is.EqualTo("RPG"));
+        }
+
+        [Test]
+        public async Task GenreDeleteShouldReturnFalseWhenReplacementGenreDoesNotExist()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            genre.CreatedByUserId = "test-user-id";
+
+            await SeedGenres(genre);
+
+            // Act
+            bool result = await genreService.GenreDelete(1, "test-user-id", 999, false);
+
+            // Assert
+            Assert.That(result, Is.False);
+
+            Genre? existingGenre = await dbContext.Genres.SingleOrDefaultAsync(g => g.Id == 1);
+
+            Assert.That(existingGenre, Is.Not.Null);
+            Assert.That(existingGenre!.Name, Is.EqualTo("RPG"));
+
+            int genresCount = await dbContext.Genres.CountAsync();
+
+            Assert.That(genresCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public async Task GenreDeleteShouldReassignGamesToReplacementGenre()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            genre.CreatedByUserId = "test-user-id";
+
+            Genre replacementGenre = GameTestDataFactory.CreateGenre(2, "FPS");
+
+            Game game1 = GameTestDataFactory.CreateGame(1, "The Witcher 3", 1);
+            Game game2 = GameTestDataFactory.CreateGame(2, "Baldur's Gate 3", 1);
+
+            genre.Games.Add(game1);
+            genre.Games.Add(game2);
+
+            await SeedGenres(genre, replacementGenre);
+
+            // Act
+            bool result = await genreService.GenreDelete(1, "test-user-id", 2, false);
+
+            // Assert
+            Assert.That(result, Is.True);
+
+            Genre? deletedGenre = await dbContext.Genres.SingleOrDefaultAsync(g => g.Id == 1);
+
+            Assert.That(deletedGenre, Is.Null);
+
+            List<Game> reassignedGames = await dbContext.Games
+                .OrderBy(g => g.Id)
+                .ToListAsync();
+
+            Assert.That(reassignedGames, Has.Count.EqualTo(2));
+
+            Assert.That(reassignedGames[0].GenreId, Is.EqualTo(2));
+            Assert.That(reassignedGames[1].GenreId, Is.EqualTo(2));
+        }
+
+        [Test]
+        public async Task GenresGetAllShouldReturnGenresInCorrectOrder()
+        {
+            // Arrange
+            Genre genre1 = GameTestDataFactory.CreateGenre(3, "Survival");
+            genre1.ImageUrl = "survival.jpg";
+
+            Genre genre2 = GameTestDataFactory.CreateGenre(1, "RPG");
+            genre2.ImageUrl = "rpg.jpg";
+
+            Genre genre3 = GameTestDataFactory.CreateGenre(2, "FPS");
+            genre3.ImageUrl = "fps.jpg";
+
+            await SeedGenres(genre1, genre2, genre3);
+
+            // Act
+            IEnumerable<GenreDto> result = await genreService.GenresGetAll();
+
+            // Assert
+            List<GenreDto> genres = result.ToList();
+
+            Assert.That(genres, Has.Count.EqualTo(3));
+
+            Assert.That(genres.Select(g => g.Name),Is.EqualTo(new[] { "RPG", "FPS", "Survival" }));
+
+            Assert.That(genres[0].ImageUrl, Is.EqualTo("rpg.jpg"));
+            Assert.That(genres[1].ImageUrl, Is.EqualTo("fps.jpg"));
+            Assert.That(genres[2].ImageUrl, Is.EqualTo("survival.jpg"));
+        }
+
+        [Test]
+        public async Task GenresGetAllShouldReturnEmptyCollectionWhenNoGenresExist()
+        {
+            // Act
+            IEnumerable<GenreDto> result = await genreService.GenresGetAll();
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+            Assert.That(result, Is.Empty);
+        }
     }
 }

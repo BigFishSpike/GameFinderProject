@@ -7,6 +7,7 @@
     using GameFinder.Services.DTOs;
     using GameFinder.Tests.Helpers;
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Logging.Abstractions;
     using NUnit.Framework;
 
     [TestFixture]
@@ -19,7 +20,7 @@
         public void SetUp()
         {
             dbContext = TestDbContextFactory.CreateInMemory();
-            gameService = new GameService(dbContext);
+            gameService = new GameService(dbContext, NullLogger<GameService>.Instance);
         }
 
         [TearDown]
