@@ -1,10 +1,7 @@
-﻿using GameFinder.Services.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace GameFinder.Services.Interfaces
+﻿namespace GameFinder.Services.Interfaces
 {
+    using GameFinder.Services.DTOs;
+
     public interface IUserFavouriteService
     {
         Task<bool> AddFavouriteAsync(string userId, int gameId);

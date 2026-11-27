@@ -5,15 +5,19 @@
     using GameFinder.Services.DTOs;
     using GameFinder.Services.Interfaces;
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Logging;
 
     public class UserFavouriteService : IUserFavouriteService
     {
         private readonly GameFinderDbContext dbContext;
+        private readonly ILogger<UserFavouriteService> logger;
 
-        public UserFavouriteService(GameFinderDbContext dbContext)
+        public UserFavouriteService(GameFinderDbContext dbContext, ILogger<UserFavouriteService> logger)
         {
             this.dbContext = dbContext;
+            this.logger = logger;
         }
+
         public async Task<IEnumerable<GameDto>> GetUserFavouritesAsync(string userId)
         {
             List<GameDto> favourites = await dbContext.UserFavourites
@@ -28,6 +32,8 @@
                 })
                 .ToListAsync();
 
+            logger.LogDebug("Retrieved {FavouriteCount} favourite games for user {UserId}.", favourites.Count, userId);
+
             return favourites;
         }
 
@@ -38,6 +44,8 @@
 
             if (alreadyAdded)
             {
+                logger.LogWarning("User {UserId} attempted to add game {GameId} to favourites, but it was already there.", userId, gameId);
+
                 return false;
             }
 
@@ -47,8 +55,17 @@
             bool validGame = await dbContext.Games
                 .AnyAsync(game => game.Id == gameId);
 
-            if (!validUser || !validGame)
+            if (!validUser)
             {
+                logger.LogWarning("User {UserId} could not add game {GameId} to favourites because the user does not exist.", userId, gameId);
+
+                return false;
+            }
+
+            if (!validGame)
+            {
+                logger.LogWarning("User {UserId} could not add game {GameId} to favourites because the game does not exist.", userId, gameId);
+
                 return false;
             }
 
@@ -61,13 +78,19 @@
             await dbContext.UserFavourites.AddAsync(newFavourite);
             await dbContext.SaveChangesAsync();
 
+            logger.LogInformation("User {UserId} added game {GameId} to favourites.", userId, gameId);
+
             return true;
         }
 
         public async Task<bool> IsFavouriteAsync(string userId, int gameId)
         {
-            return await dbContext.UserFavourites
+            bool isFavourite = await dbContext.UserFavourites
                 .AnyAsync(uf => uf.UserId == userId && uf.GameId == gameId);
+
+            logger.LogDebug("Checked whether game {GameId} is a favourite for user {UserId}. Result: {IsFavourite}.", gameId, userId, isFavourite);
+
+            return isFavourite;
         }
 
         public async Task<bool> RemoveFavouriteAsync(string userId, int gameId)
@@ -77,11 +100,15 @@
             
             if (favourite == null)
             {
+                logger.LogWarning("User {UserId} attempted to remove game {GameId} from favourites, but it was not found.", userId, gameId);
+
                 return false;
             }
             
             dbContext.UserFavourites.Remove(favourite);
             await dbContext.SaveChangesAsync();
+
+            logger.LogInformation("User {UserId} removed game {GameId} from favourites.", userId, gameId);
 
             return true;
         }
