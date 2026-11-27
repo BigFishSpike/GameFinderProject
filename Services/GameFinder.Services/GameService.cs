@@ -5,16 +5,19 @@
     using GameFinder.Services.DTOs;
     using GameFinder.Services.Interfaces;
     using Microsoft.EntityFrameworkCore;
-
+    using Microsoft.Extensions.Logging;
     public class GameService : IGameService
     {
-        private readonly GameFinderDbContext dbContext;
 
-        public GameService(GameFinderDbContext dbContext)
+        //todo : caching games
+
+        private readonly GameFinderDbContext dbContext;
+        private readonly ILogger<GameService> logger;
+        public GameService(GameFinderDbContext dbContext, ILogger<GameService> logger)
         {
             this.dbContext = dbContext;
+            this.logger = logger;
         }
-
 
         public async Task<PagedResultDto<GameDto>> FindGames(GameFindDto criteria, int page, int pageSize)
         {
@@ -61,6 +64,8 @@
                 })
                 .ToListAsync();
 
+            logger.LogDebug("Game search returned {GameCount} results on page {Page}.", games.Count, page);
+
             return new PagedResultDto<GameDto>
             {
                 Items = games,
@@ -70,7 +75,6 @@
                 TotalPages = (int)Math.Ceiling(totalItems / (double)pageSize)
             };
         }
-
 
         public async Task<PagedResultDto<GameDto>> GetGamesList(int page, int pageSize)
         {
@@ -90,6 +94,8 @@
                 })
                 .ToListAsync();
 
+            logger.LogDebug("Retrieved {GameCount} games on page {Page}.", games.Count, page);
+
             return new PagedResultDto<GameDto>
             {
                 Items = games,
@@ -102,7 +108,8 @@
 
         public async Task<GameDetailsDto?> GetGameDetails(int id)
         {
-            return await dbContext.Games
+
+            GameDetailsDto? game = await dbContext.Games
                 .Where(g => g.Id == id)
                 .Select(g => new GameDetailsDto()
                 {
@@ -112,7 +119,7 @@
                     GenreId = g.Genre.Id,
                     CreatedByUserId = g.CreatedByUserId,
 
-                    Difficulties = g.Difficulties 
+                    Difficulties = g.Difficulties
                     .Select(gd => gd.Difficulty)
                     .ToList(),
 
@@ -123,10 +130,20 @@
                     Modes = g.Modes
                     .Select(m => m.Mode)
                     .ToList(),
+
                     ImageUrl = g.ImageUrl,
                     ReleaseDate = g.ReleaseDate,
                 })
                 .SingleOrDefaultAsync();
+
+            if (game == null)
+            {
+                LogGameNotFound(id, "retrieve");
+            }
+
+            return game;
+
+
         }
 
         public async Task<int> AddGame(GameAddDto gameDto)
@@ -165,6 +182,8 @@
             await dbContext.Games.AddAsync(game);
             await dbContext.SaveChangesAsync();
 
+            logger.LogInformation("Game {GameName} (ID: {GameId}) was created by user {UserId}.", game.Name, game.Id, game.CreatedByUserId);
+
             return game.Id;
         }
 
@@ -178,11 +197,13 @@
 
             if (game == null)
             {
+                LogGameNotFound(gameDto.Id, "update");
                 return false;
             }
 
             if (game.CreatedByUserId != userId && !isAdmin)
             {
+                LogPermissionDenied(userId, game.Id, "update");
                 return false;
             }
 
@@ -233,11 +254,13 @@
 
             if (game == null)
             {
+                LogGameNotFound(id, "delete");
                 return false;
             }
 
             if (game.CreatedByUserId != userId && !isAdmin)
             {
+                LogPermissionDenied(userId, id, "delete");
                 return false;
             }
 
@@ -246,6 +269,16 @@
             await dbContext.SaveChangesAsync();
 
             return true;
+        }
+
+        private void LogGameNotFound(int gameId, string operation)
+        {
+            logger.LogWarning("Game with ID {GameId} did not {Operation} because it was not found.", gameId, operation);
+        }
+
+        private void LogPermissionDenied(string userId, int gameId, string operation)
+        {
+            logger.LogWarning("User {UserId} attempted to {Operation} game with ID {GameId} but did not have permission.", userId, operation, gameId);
         }
     }
 }
