@@ -6,6 +6,9 @@
     <File Path="Data/GameFinder.Data/GameFinderDbContext.cs" />
     <Project Path="Services/GameFinder.Services/GameFinder.Services.csproj" Id="18b08399-03a3-4ab7-a859-fe073843ea8e" />
   </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="coverlet.runsettings" />
+  </Folder>
   <Folder Name="/Web/">
     <Project Path="Web/GameFinder/GameFinder.csproj" Id="689357f4-1e02-4ae5-916d-1b423a5c7824" />
   </Folder>

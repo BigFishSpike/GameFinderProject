@@ -26,35 +26,45 @@
 
                         <li class="nav-item">
 
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
 
                         </li>
 
                         <li class="nav-item">
 
-                            <a class="nav-link" asp-controller="Game" asp-action="List">Catalogue</a>
+                            <a class="nav-link" asp-area="" asp-controller="Game" asp-action="List">Catalogue</a>
 
                         </li>
 
                         <li class="nav-item">
 
-                            <a class="nav-link" asp-controller="Genre" asp-action="List">Genres</a>
+                            <a class="nav-link" asp-area="" asp-controller="Genre" asp-action="List">Genres</a>
 
                         </li>
 
                         <li class="nav-item">
 
-                            <a class="nav-link" asp-controller="Game" asp-action="Search">Custom search</a>
+                            <a class="nav-link" asp-area="" asp-controller="Game" asp-action="Search">Custom search</a>
 
                         </li>
 
                         @if(User.Identity != null && User.Identity.IsAuthenticated)
                             {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="UserFavourite" asp-action="List"> My Games List </a>
+
+                                <a class="nav-link" asp-area="" asp-controller="UserFavourite" asp-action="List"> My Games List </a>
+
                             </li>
                             }
 
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Administrator"))
+                        {
+                            <li class="nav-item">
+
+                                <a class="nav-link" asp-area="Admin" asp-controller="Home" asp-action="Index"> Admin Dashboard </a>
+
+                            </li>
+                        }
                     </ul>
 
                     <partial name="_LoginPartial" />

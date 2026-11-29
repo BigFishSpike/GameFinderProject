@@ -2,6 +2,46 @@
     ViewData["Title"] = "Admin Dashboard";
 }
 
-<h1>Admin Dashboard</h1>
+<div class="admin-dashboard">
+    <h1 class="text-center mb-4">Admin Dashboard</h1>
 
-<p>Welcome to the admin dashboard!</p>
+    <div class="card admin-welcome-card">
+
+        <div class="card-body text-center">
+
+            <h2>Welcome to the Administrator Dashboard!</h2>
+
+            <p> From here you can manage users' roles. Alternatively, you can return to the Home page. </p>
+
+        </div>
+    </div>
+
+    <div class="admin-dashboard-actions">
+        <a asp-area="Admin" asp-controller="Users" asp-action="Index"
+
+           class="card admin-action-card text-decoration-none">
+
+            <div class="card-body text-center">
+
+                <h5 class="card-title">User manager</h5>
+
+                <p>Click here to view and assign user roles.</p>
+
+            </div>
+        </a>
+
+        <a asp-area="" asp-controller="Home" asp-action="Index"
+
+           class="card admin-action-card text-decoration-none">
+
+
+            <div class="card-body text-center">
+
+                <h5 class="card-title">Return Home</h5>
+
+                <p>Click here to return to the Home page.</p>
+
+            </div>
+        </a>
+    </div>
+</div>

@@ -2,6 +2,7 @@ html {
     font-size: 14px;
 
     h1, h2, h3 {
+        color: #fff;
         text-shadow: 2px 3px 3px #d946c4;
     }
 }
@@ -13,7 +14,8 @@ html {
 }
 
 p {
-    color: rgb(244, 255, 95);
+    color: #fff;
+    font-size: 20px;
     line-height: 1.6;
     text-shadow: #d946c4 1px 0.5px 4px;
 }
@@ -24,7 +26,7 @@ p.game-genre {
     font-size: 1.1rem;
     font-weight: lighter;
     font-style: oblique;
-    color: #f4ff5f;
+    color: #fff;
     letter-spacing: 2px;
     text-shadow: 2px 3px 3px #d946c4;
 }
@@ -58,10 +60,10 @@ body {
     font-family: Verdana;
     margin-bottom: 60px;
     background: linear-gradient(to bottom, #33ccff 0%, #ff99cc 100%);
-    color: #f4ff5f;
+    color: #fff;
 }
 .form-text {
-    color: #f4ff5f;
+    color: #fff;
     font: bolder;
     text-shadow: #d946c4 1px 1px 6px;
     font-size: 16px;
@@ -72,7 +74,7 @@ body {
     border: #ff99cc
 }
 .password-label {
-    color: #f4ff5f;
+    color: #fff;
     font-weight: 600;
     text-shadow: #d946c4 1px 0.5px 4px;
     font-size: 14px;
@@ -143,24 +145,23 @@ body {
 }
 
 .gamefinder-navbar .navbar-brand {
-    font-family: fantasy,Rockwell;
-    font-size: 2rem;
+    font-family: fantasy,Rage;
+    font-size: 3rem;
     font-weight: lighter;
     font-style: oblique;
-    color: #f4ff5f;
+    color: #fff;
     letter-spacing: 2px;
     text-shadow: 2px 3px 3px #d946c4;
 }
 
 .nav-link {
     font-family: fantasy,Rockwell;
-    font-size: 1rem;
+    font-size: 1.5rem;
     font-weight: 500;
     font-style: revert;
-    color: #f4ff5f;
+    color: #fff;
     letter-spacing: 2px;
     text-shadow: 2px 1px 2px #d946c4;
-
 }
 
 .nav-tabs {
@@ -177,7 +178,7 @@ h5 {
     font-size: 1.5rem;
     font-weight: lighter;
     font-style: oblique;
-    color: #f4ff5f;
+    color: #fff;
     letter-spacing: 2px;
     text-shadow: 2px 3px 3px #d946c4;
 }
@@ -214,7 +215,7 @@ h5 {
 }
 
 .card-title {
-    color: #4defff;
+    color: #fff;
     font-weight: 700;
     text-shadow: #ff0080 1px 2px 4px;
 }
@@ -240,13 +241,22 @@ h5 {
 
 
 .btn-success {
-    background: rgb(254, 207, 95);
-    color: #11254a;
+    background: #d946c4;
+    color: #fff;
+}
+
+.btn-success:hover {
+    background-color: #47137b;
+    color: #fff;
 }
 
 .btn-primary {
-    background: #0578bb;
-    color: #21ff0f;
+    background: #d946c4;
+    color: #fff;
+}
+.btn-primary:hover {
+    background-color: #47137b;
+    color: #fff;
 }
 
 .btn-secondary {
@@ -255,13 +265,13 @@ h5 {
 }
 
 .form-select {
-    background: #0578bb;
-    color: rgb(244, 255, 95);
+    background: #076fad;
+    color: #fff;
     border: #ff99cc
 }
 
 .form-label {
-    color: #f4ff5f;
+    color: #fff;
     font-weight: 600;
     text-shadow: #d946c4 1px 0.5px 4px;
 }
@@ -322,15 +332,101 @@ h5 {
     background-color: rgb(254, 207, 95);
     color: rgb(17, 37, 74)
 }
+
 .page-link {
     background: rgb(5, 120, 187);
     color: rgb(33, 255, 15);
 }
+
 .disabled > .page-link, .page-link.disabled {
     background: rgb(206, 223, 255);
     color: rgb(131, 131, 140);
 }
+
 .pagination .page-link:hover {
     background-color: #00d0ff;  
     color: #ff8ef9;
+}
+
+.admin-dashboard {
+    max-width: 1000px;
+    margin: 30px auto;
+}
+
+.admin-welcome-card {
+    margin-bottom: 20px;
+    box-shadow: 0 0 15px rgba(217, 70, 196, 0.4);
+}
+
+.admin-welcome-card h2 {
+    color: #33ccff;
+    text-shadow: 2px 3px 3px #d946c4;
+}
+
+.admin-dashboard-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.admin-action-card {
+    text-align: center;
+    padding: 15px;
+}
+.admin-action-card .card-title {
+    color: #33ccff;
+}
+
+.admin-action-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0 12px #efff64, 0 0 24px #fff47c;
+}
+
+.admin-action-card p {
+        margin-bottom: 0;
+}
+
+@media (max-width: 576px) {
+.admin-dashboard-actions {
+        grid-template-columns: 1fr;
+}
+}
+
+.text-danger {
+    color: #14161a !important;
+}
+
+.admin-users-container {
+    max-width: 1200px;
+    margin: 30px auto;
+}
+
+.admin-users-table {
+    --bs-table-bg: #2f405f;
+    --bs-table-color: #fff;
+    --bs-table-hover-bg: #3b5278;
+    --bs-table-hover-color: #fff;
+    --bs-table-border-color: #d946c4;
+    margin-bottom: 0;
+}
+
+.admin-users-table th {
+    color: #fff;
+    font-family: fantasy, Rockwell;
+    font-size: 1.3rem;
+    text-shadow: 2px 3px 3px #d946c4;
+}
+
+.admin-users-table td {
+    vertical-align: middle;
+}
+
+.admin-user-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-user-actions .btn {
+    min-width: 85px;
 }
