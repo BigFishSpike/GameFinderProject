@@ -67,6 +67,33 @@
             return RedirectToAction("List", "Game");
         }
 
+        [HttpGet]
+        public async Task<IActionResult> RandomGame()
+        {
+            string? userId = GetUserId();
+
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            List<GameDto> userFavourites = (await userFavouriteService
+                .GetUserFavouritesAsync(userId))
+                .ToList();
+
+            if (userFavourites.Count == 0)
+            {
+                TempData["ErrorMessage"] = "Your games list is empty! Add some games first, and we'll pick a random one for you.";
+                return RedirectToAction(nameof(List));
+            }
+
+            int randomIndex = Random.Shared.Next(userFavourites.Count);
+
+            GameDto selectedGame = userFavourites[randomIndex];
+
+            return RedirectToAction("Details", "Game", new { id = selectedGame.Id });
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Remove([FromForm]int gameId, string? returnUrl) 

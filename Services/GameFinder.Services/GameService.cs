@@ -8,9 +8,6 @@
     using Microsoft.Extensions.Logging;
     public class GameService : IGameService
     {
-
-        //todo : caching games
-
         private readonly GameFinderDbContext dbContext;
         private readonly ILogger<GameService> logger;
         public GameService(GameFinderDbContext dbContext, ILogger<GameService> logger)

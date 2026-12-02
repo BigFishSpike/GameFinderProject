@@ -39,6 +39,13 @@
 
         public async Task<bool> AddFavouriteAsync(string userId, int gameId)
         {
+            if (string.IsNullOrWhiteSpace(userId) || gameId <= 0)
+            {
+                logger.LogWarning("Invalid user ID or game ID supplied when adding a favourite.");
+
+                return false;
+            }
+
             bool alreadyAdded = await dbContext.UserFavourites
                 .AnyAsync(uf => uf.UserId == userId && uf.GameId == gameId);
 
@@ -95,6 +102,13 @@
 
         public async Task<bool> RemoveFavouriteAsync(string userId, int gameId)
         {
+            if (string.IsNullOrWhiteSpace(userId) || gameId <= 0)
+            {
+                logger.LogWarning("Invalid user ID or game ID supplied when removing a favourite.");
+
+                return false;
+            }
+
             UserFavourite? favourite = await dbContext.UserFavourites
                 .FirstOrDefaultAsync(uf => uf.UserId == userId && uf.GameId == gameId);
             

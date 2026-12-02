@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 namespace GameFinder
 {
     using GameFinder.Data;
@@ -39,7 +38,7 @@ namespace GameFinder
 
             WebApplication app = builder.Build();
 
-
+            Console.WriteLine($"Environment: {app.Environment.EnvironmentName}");
 
             using (IServiceScope scope = app.Services.CreateScope())
             {

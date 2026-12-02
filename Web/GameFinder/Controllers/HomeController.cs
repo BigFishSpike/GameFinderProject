@@ -95,6 +95,11 @@ namespace GameFinder.Controllers
 
             return View("NotFound");
         }
+        [AllowAnonymous]
+        public IActionResult TestServerError()
+        {
+            throw new Exception("This is a test exception.");
+        }
     }
 }
 

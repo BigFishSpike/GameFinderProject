@@ -8,7 +8,7 @@ using static Common.Constants.Roles;
 using GameFinder.Areas.Admin.ViewModels;
 
 [Area("Admin")]
-[Authorize(Roles = "Administrator")]
+[Authorize(Roles = Administrator)]
 public class UsersController : Controller
 {
     private readonly UserManager<IdentityUser> _userManager;
@@ -200,9 +200,7 @@ public class UsersController : Controller
 
             if (!addUserResult.Succeeded)
             {
-                string errors = string.Join("; ",addUserResult.Errors.Select(e => e.Description));
-
-                TempData["ErrorMessage"] = $"Action failed. Could not assign the User role, due to the following errors:: {errors}";
+                TempData["ErrorMessage"] = $"Action failed. Could not assign the User role, due to the following: {GetIdentityErrors(addUserResult)}";
 
                 return RedirectToAction(nameof(Index));
             }
@@ -212,9 +210,7 @@ public class UsersController : Controller
 
         if (!result.Succeeded)
         {
-            string errors = string.Join("; ",result.Errors.Select(e => e.Description));
-
-            TempData["ErrorMessage"] = $"Action failed. Could not demote user, due to the following errors: {errors}";
+            TempData["ErrorMessage"] = $"Action failed. Could not demote user, due to the following: {GetIdentityErrors(result)}";
 
             return RedirectToAction(nameof(Index));
         }
@@ -222,5 +218,10 @@ public class UsersController : Controller
         TempData["SuccessMessage"] = $"Successfully demoted {user.Email} to regular User!";
 
         return RedirectToAction(nameof(Index));
+    }
+
+    private static string GetIdentityErrors(IdentityResult result)
+    {
+        return string.Join("; ", result.Errors.Select(error => error.Description));
     }
 }

@@ -1,10 +1,9 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿namespace GameFinder.Areas.Admin.ViewModels;
 
-namespace GameFinder.Areas.Admin.ViewModels;
+using System.ComponentModel.DataAnnotations;
 
 public class AdminUserViewModel
 {
-    [Key]
     public string Id { get; set; } = null!;
 
     public string? Email { get; set; }

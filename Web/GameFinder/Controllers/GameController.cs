@@ -476,6 +476,7 @@
 
         [HttpPost]
         [ActionName("Delete")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed([FromForm] int id)
         {
             if (id <= 0)

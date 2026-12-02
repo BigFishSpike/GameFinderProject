@@ -9,7 +9,6 @@
 
     public class GenreService : IGenreService
     {
-        //todo : caching genres
 
         private readonly GameFinderDbContext dbContext;
         private readonly ILogger<GenreService> logger;
