@@ -16,6 +16,10 @@
 
         public virtual DbSet<UserFavourite> UserFavourites { get; set; } = null!;
 
+        public virtual DbSet<UserPlayedGame> UserPlayedGames { get; set; } = null!;
+
+        public virtual DbSet<UserGameRating> UserGameRatings { get; set; } = null!;
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
