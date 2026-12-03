@@ -14,13 +14,13 @@
     {
         private readonly IGameService gameService;
         private readonly IGenreService genreService;
-        private readonly IUserFavouriteService userFavouriteService;
+        private readonly IUserGameLibraryService userGameLibraryService;
 
-        public GameController(IGameService gameService, IGenreService genreService, IUserFavouriteService userFavouriteService)
+        public GameController(IGameService gameService, IGenreService genreService, IUserGameLibraryService userGameLibraryService)
         {
             this.gameService = gameService;
             this.genreService = genreService;
-            this.userFavouriteService = userFavouriteService;
+            this.userGameLibraryService = userGameLibraryService;
         }
 
         [HttpGet]
@@ -55,7 +55,7 @@
 
             if (userId != null)
             {
-                IEnumerable<GameDto> favourites = await userFavouriteService.GetUserFavouritesAsync(userId);
+                IEnumerable<GameDto> favourites = await userGameLibraryService.GetUserLibraryAsync(userId);
 
                 HashSet<int> favouriteGameIds = favourites
                     .Select(g => g.Id)
@@ -176,7 +176,7 @@
 
             if (userId != null)
             {
-                IEnumerable<GameDto> favourites = await userFavouriteService.GetUserFavouritesAsync(userId);
+                IEnumerable<GameDto> favourites = await userGameLibraryService.GetUserLibraryAsync(userId);
 
                 HashSet<int> favouriteGameIds = favourites
                     .Select(g => g.Id)

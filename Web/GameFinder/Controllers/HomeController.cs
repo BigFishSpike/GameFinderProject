@@ -12,14 +12,14 @@ namespace GameFinder.Controllers
     {
         private readonly IGameService gameService;
         private readonly IGenreService genreService;
-        private readonly IUserFavouriteService userFavouriteService;
+        private readonly IUserGameLibraryService userGameLibraryService;
 
 
-        public HomeController(IGameService gameService, IGenreService genreService, IUserFavouriteService userFavouriteService)
+        public HomeController(IGameService gameService, IGenreService genreService, IUserGameLibraryService userGameLibraryService)
         {
             this.gameService = gameService;
             this.genreService = genreService;
-            this.userFavouriteService = userFavouriteService;
+            this.userGameLibraryService = userGameLibraryService;
         }
 
         [AllowAnonymous]
@@ -56,7 +56,7 @@ namespace GameFinder.Controllers
 
             if (userId != null)
             {
-                IEnumerable<GameDto> favourites = await userFavouriteService.GetUserFavouritesAsync(userId);
+                IEnumerable<GameDto> favourites = await userGameLibraryService.GetUserLibraryAsync(userId);
 
                 model.UserFavouriteGames = favourites
                     .Select(g => new GameListViewModel

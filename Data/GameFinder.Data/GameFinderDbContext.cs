@@ -14,7 +14,7 @@
 
         public virtual DbSet<Game> Games { get; set; } = null!;
 
-        public virtual DbSet<UserFavourite> UserFavourites { get; set; } = null!;
+        public virtual DbSet<UserGameLibrary> UserGameLibrary { get; set; } = null!;
 
         public virtual DbSet<UserPlayedGame> UserPlayedGames { get; set; } = null!;
 
@@ -28,3 +28,4 @@
         }
     }
 }
+

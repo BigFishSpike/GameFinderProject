@@ -4,10 +4,12 @@
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-    public class UserFavouriteConfiguration : IEntityTypeConfiguration<UserFavourite>
+    public class UserGameLibraryConfiguration : IEntityTypeConfiguration<UserGameLibrary>
     {
-        public void Configure(EntityTypeBuilder<UserFavourite> entity)
+        public void Configure(EntityTypeBuilder<UserGameLibrary> entity)
         {
+            entity.ToTable("UserFavourites");
+
             entity.HasKey(uf => new 
             { 
                 uf.UserId, uf.GameId 

@@ -1,4 +1,4 @@
-﻿@model UserFavouriteViewModel
+﻿@model UserGameLibraryViewModel
 
 @{
     ViewData["Title"] = "My Games List";
@@ -24,7 +24,7 @@ else
     <div class="text-center mb-4">
         <p>Can't decide what to play?</p>
 
-        <a asp-area="" asp-controller="UserFavourite" asp-action="RandomGame" class="btn btn-primary"> <i class="bi bi-shuffle"></i> Grab a random one off your list! </a>
+        <a asp-area="" asp-controller="UserGameLibrary" asp-action="RandomGame" class="btn btn-primary"> <i class="bi bi-shuffle"></i> Grab a random one off your list! </a>
     </div>
 
     <div class="flex-container">

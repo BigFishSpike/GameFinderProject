@@ -24,7 +24,7 @@
         {
             <div class="card-body pt-0">
                 
-                <form asp-controller="UserFavourite" asp-action="Remove" method="post">
+                <form asp-controller="UserGameLibrary" asp-action="Remove" method="post">
                     
                     @Html.AntiForgeryToken()
                     
@@ -42,7 +42,7 @@
         {
             <div class="card-body pt-0">
 
-                <form asp-controller="UserFavourite" asp-action="Add" method="post">
+                <form asp-controller="UserGameLibrary" asp-action="Add" method="post">
 
                     <input type="hidden" name="gameId" value="@Model.Id" />
 

@@ -6,12 +6,12 @@
     using GameFinder.ViewModels.User;
     using Microsoft.AspNetCore.Mvc;
 
-    public class UserFavouriteController : BaseController
+    public class UserGameLibraryController : BaseController
     {
-        private readonly IUserFavouriteService userFavouriteService;
-        public UserFavouriteController(IUserFavouriteService userFavouriteService)
+        private readonly IUserGameLibraryService userGameLibraryService;
+        public UserGameLibraryController(IUserGameLibraryService userGameLibraryService)
         {
-            this.userFavouriteService = userFavouriteService;
+            this.userGameLibraryService = userGameLibraryService;
         }
 
         [HttpGet]
@@ -24,10 +24,10 @@
                 return Challenge();
             }
 
-            IEnumerable<GameDto> favourites = await userFavouriteService
-                .GetUserFavouritesAsync(userId);
+            IEnumerable<GameDto> favourites = await userGameLibraryService
+                .GetUserLibraryAsync(userId);
 
-            UserFavouriteViewModel favouritesViewModel = new UserFavouriteViewModel
+            UserGameLibraryViewModel favouritesViewModel = new UserGameLibraryViewModel
             { 
                 Games = favourites
                 .Select(game => new GameListViewModel
@@ -55,7 +55,7 @@
                 return Challenge();
             }
 
-            await userFavouriteService.AddFavouriteAsync(userId, gameId);
+            await userGameLibraryService.AddGameToLibraryAsync(userId, gameId);
 
             TempData["SuccessMessage"] = "The game has been added to your Games List!";
 
@@ -77,8 +77,8 @@
                 return Challenge();
             }
 
-            List<GameDto> userFavourites = (await userFavouriteService
-                .GetUserFavouritesAsync(userId))
+            List<GameDto> userFavourites = (await userGameLibraryService
+                .GetUserLibraryAsync(userId))
                 .ToList();
 
             if (userFavourites.Count == 0)
@@ -106,7 +106,7 @@
                 return Challenge();
             }
             
-            bool removed = await userFavouriteService.RemoveFavouriteAsync(userId, gameId);
+            bool removed = await userGameLibraryService.RemoveFromLibraryAsync(userId, gameId);
 
             if (removed)
             {

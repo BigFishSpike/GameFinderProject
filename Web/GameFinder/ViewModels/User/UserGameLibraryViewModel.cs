@@ -2,7 +2,7 @@
 {
     using GameFinder.ViewModels.Game;
 
-    public class UserFavouriteViewModel
+    public class UserGameLibraryViewModel
     {
         public List<GameListViewModel> Games { get; set; } = new();
     }

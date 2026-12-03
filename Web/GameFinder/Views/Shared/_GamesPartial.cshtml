@@ -29,7 +29,7 @@
 
             @if (Model.IsFavourite)
             {
-                <form asp-controller="UserFavourite" asp-action="Remove" method="post">
+                <form asp-controller="UserGameLibrary" asp-action="Remove" method="post">
 
                     @Html.AntiForgeryToken()
 
@@ -43,7 +43,7 @@
             }
             else
             {
-                <form asp-controller="UserFavourite" asp-action="Add" method="post">
+                <form asp-controller="UserGameLibrary" asp-action="Add" method="post">
 
                     <input type="hidden" name="gameId" value="@Model.Id" />
 

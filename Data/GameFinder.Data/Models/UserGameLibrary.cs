@@ -4,7 +4,7 @@
     using System.ComponentModel.DataAnnotations;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    public class UserFavourite
+    public class UserGameLibrary
     {
         [Required]
         public string UserId { get; set; } = null!;
@@ -17,6 +17,9 @@
 
         [Required]
         public virtual Game Game { get; set; } = null!;
+
+        [Required]
+        public bool IsFavourite { get; set; }
 
     }
 }

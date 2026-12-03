@@ -12,12 +12,12 @@
     public class GenreController : BaseController
     {
         private readonly IGenreService genreService;
-        private readonly IUserFavouriteService userFavouriteService;
+        private readonly IUserGameLibraryService userGameLibraryService;
 
-        public GenreController(IGenreService genreService, IUserFavouriteService userFavouriteService)
+        public GenreController(IGenreService genreService, IUserGameLibraryService userGameLibraryService)
         {
             this.genreService = genreService;
-            this.userFavouriteService = userFavouriteService;
+            this.userGameLibraryService = userGameLibraryService;
         }
 
         [HttpGet]
@@ -82,7 +82,7 @@
 
             if (userId != null)
             {
-                IEnumerable<GameDto> favourites = await userFavouriteService.GetUserFavouritesAsync(userId);
+                IEnumerable<GameDto> favourites = await userGameLibraryService.GetUserLibraryAsync(userId);
 
                 favouriteGameIds = favourites
                     .Select(g => g.Id)

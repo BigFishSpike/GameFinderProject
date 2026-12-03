@@ -1679,13 +1679,16 @@ namespace GameFinder.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("GameFinder.Data.Models.UserFavourite", b =>
+            modelBuilder.Entity("GameFinder.Data.Models.UserGameLibrary", b =>
                 {
                     b.Property<string>("UserId")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("GameId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsFavourite")
+                        .HasColumnType("bit");
 
                     b.HasKey("UserId", "GameId");
 
@@ -1993,7 +1996,7 @@ namespace GameFinder.Data.Migrations
                     b.Navigation("CreatedByUser");
                 });
 
-            modelBuilder.Entity("GameFinder.Data.Models.UserFavourite", b =>
+            modelBuilder.Entity("GameFinder.Data.Models.UserGameLibrary", b =>
                 {
                     b.HasOne("GameFinder.Data.Models.Game", "Game")
                         .WithMany()
