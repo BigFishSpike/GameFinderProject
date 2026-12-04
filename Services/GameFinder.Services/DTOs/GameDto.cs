@@ -19,5 +19,7 @@
         [Required]
         [MaxLength(GenreNameMaxLength)]
         public string GenreName { get; set; } = null!;
+
+        public bool IsFavourite { get; set; }
     }
 }

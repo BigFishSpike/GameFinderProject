@@ -1,0 +1,37 @@
+﻿@model UserGameLibraryViewModel
+
+@{
+    ViewData["Title"] = "Favourite Games";
+}
+
+<h1 class="text-center">My Favourite Games</h1>
+
+<hr />
+
+@if (!Model.Games.Any())
+{
+    <div class="text-center">
+
+        <p class="text-center">You haven't added any favourite games yet!</p>
+
+        <a asp-controller="UserGameLibrary" asp-action="List" class="btn btn-primary"> View your games list </a>
+
+    </div>
+}
+else
+{
+    <div class="text-center mb-4">
+
+        <p>Here's all your favourites!</p>
+
+    </div>
+
+    <div class="flex-container">
+
+        @foreach (GameListViewModel game in Model.Games)
+        {
+            <partial name="_FavouriteGamePartial" model="game" />
+        }
+
+    </div>
+}

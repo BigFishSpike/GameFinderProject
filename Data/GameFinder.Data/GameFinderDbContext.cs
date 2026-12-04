@@ -20,6 +20,7 @@
 
         public virtual DbSet<UserGameRating> UserGameRatings { get; set; } = null!;
 
+        public virtual DbSet<UserGameToPlayNext> UserGameToPlayNext { get; set; } = null!;
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

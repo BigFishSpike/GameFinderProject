@@ -1,10 +1,10 @@
 ﻿@model UserGameLibraryViewModel
 
 @{
-    ViewData["Title"] = "My Games List";
+    ViewData["Title"] = "My Game Library";
 }
 
-<h1 class="text-center">My Games List</h1>
+<h1 class="text-center">My Game Library</h1>
 
 <hr />
 
@@ -12,7 +12,7 @@
 {
     <div class ="text-center">
         
-        <p class="text-center">Your list is empty!</p>
+        <p class="text-center">Your library is empty!</p>
         
         <a asp-controller="Game"asp-action="List" class="btn btn-primary"> Click here to view all the games and find one to add!</a>
 
@@ -24,14 +24,14 @@ else
     <div class="text-center mb-4">
         <p>Can't decide what to play?</p>
 
-        <a asp-area="" asp-controller="UserGameLibrary" asp-action="RandomGame" class="btn btn-primary"> <i class="bi bi-shuffle"></i> Grab a random one off your list! </a>
+        <a asp-area="" asp-controller="UserGameLibrary" asp-action="RandomGame" class="btn btn-primary"> <i class="bi bi-shuffle"></i> Grab a random one off your library! </a>
     </div>
 
     <div class="flex-container">
 
             @foreach (GameListViewModel game in Model.Games)
             {
-                <partial name="_FavouritePartial" model="game" />
+                <partial name="_GameLibraryPartial" model="game" />
             }
 
     </div>

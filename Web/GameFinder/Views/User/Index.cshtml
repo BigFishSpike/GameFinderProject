@@ -1,0 +1,73 @@
+﻿@{
+    ViewData["Title"] = "My Games";
+}
+
+<div class="container">
+    <div class="text-center mb-4">
+
+        <h1>My Games</h1>
+        <hr />
+        <p>It's all you! Your full collection, favourites, what to play next, and what you've played previously!</p>
+
+    </div>
+
+    <div class="my-games-grid">
+
+        <div class="card my-games-card game-hover">
+
+            <img src="/images/gamesCollectionImage.jpg" alt="My Game Library" class="my-games-image" />
+
+            <div class="card-body text-center">
+
+                <h3 class="card-title">All Games</h3>
+                <p>Browse through your entire collection.</p>
+
+                <a asp-area="" asp-controller="UserGameLibrary" asp-action="List" class="btn btn-primary"> View Library </a>
+
+            </div>
+        </div>
+
+        <div class="card my-games-card game-hover">
+
+            <img src="/images/favouritesImage.jpg" alt="Favourite Games" class="my-games-image" />
+
+            <div class="card-body text-center">
+
+                <h3 class="card-title">Favourite Games</h3>
+                <p>All of your favourites in one place.</p>
+
+                <a asp-area="" asp-controller="UserGameLibrary" asp-action="Favourites" class="btn btn-primary"> View Favourites </a>
+
+            </div>
+        </div>
+
+        <div class="card my-games-card game-hover">
+
+            <img src="/images/nextGameImage.png" alt="Games to Play Next" class="next-games-image" />
+
+            <div class="card-body text-center">
+
+                <h3 class="card-title">Games to Play Next</h3>
+                <p>Where your next chapter awaits.</p>
+
+                <a asp-area="" asp-controller="UserGameToPlayNext" asp-action="List" class="btn btn-primary"> View Play Next </a>
+
+            </div>
+        </div>
+
+        <div class="card my-games-card game-hover">
+
+            <img src="/images/playedGamesImage.png" alt="Played Games" class="next-games-image" />
+
+            <div class="card-body text-center">
+
+                <h3 class="card-title">Played Games</h3>
+                <p>Every game you've played previously.</p>
+
+                <a asp-area="" asp-controller="UserPlayedGame" asp-action="List" class="btn btn-primary"> View Played Games </a>
+
+            </div>
+        </div>
+    </div>
+    
+</div>

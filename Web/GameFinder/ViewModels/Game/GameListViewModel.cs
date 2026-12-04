@@ -18,5 +18,7 @@ namespace GameFinder.ViewModels.Game
         public bool ShowGenre { get; set; } = true; 
         
         public bool IsFavourite { get; set; }
+
+        public bool IsInPlayNext { get; set; }
     }
 }

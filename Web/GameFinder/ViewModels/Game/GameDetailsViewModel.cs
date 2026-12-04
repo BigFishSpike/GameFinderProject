@@ -1,8 +1,8 @@
-﻿using GameFinder.Data.Models.Enums;
-using System.ComponentModel.DataAnnotations;
-
-namespace GameFinder.ViewModels.Game
+﻿namespace GameFinder.ViewModels.Game
 {
+    using GameFinder.Data.Models.Enums;
+    using System.ComponentModel.DataAnnotations;
+
     public class GameDetailsViewModel
     {
         [Key]
@@ -24,5 +24,9 @@ namespace GameFinder.ViewModels.Game
         public string? ImageUrl { get; set; }
 
         public bool IsOwner { get; set; }
+
+        public bool IsInLibrary { get; set; }
+
+        public bool IsInPlayNext { get; set; }
     }
 }

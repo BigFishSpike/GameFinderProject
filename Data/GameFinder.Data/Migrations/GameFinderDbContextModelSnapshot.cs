@@ -1694,7 +1694,7 @@ namespace GameFinder.Data.Migrations
 
                     b.HasIndex("GameId");
 
-                    b.ToTable("UserFavourites");
+                    b.ToTable("UserFavourites", (string)null);
                 });
 
             modelBuilder.Entity("GameFinder.Data.Models.UserGameRating", b =>
@@ -1716,6 +1716,21 @@ namespace GameFinder.Data.Migrations
                         {
                             t.HasCheckConstraint("CK_UserGameRatings_Rating", "[Rating] >= 1 AND [Rating] <= 5");
                         });
+                });
+
+            modelBuilder.Entity("GameFinder.Data.Models.UserGameToPlayNext", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("GameId")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "GameId");
+
+                    b.HasIndex("GameId");
+
+                    b.ToTable("UserGameToPlayNext");
                 });
 
             modelBuilder.Entity("GameFinder.Data.Models.UserPlayedGame", b =>
@@ -2027,6 +2042,25 @@ namespace GameFinder.Data.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Game");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GameFinder.Data.Models.UserGameToPlayNext", b =>
+                {
+                    b.HasOne("GameFinder.Data.Models.Game", "Game")
+                        .WithMany()
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Game");

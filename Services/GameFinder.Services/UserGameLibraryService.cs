@@ -29,6 +29,7 @@
                     Name = ugl.Game.Name,
                     ImageUrl = ugl.Game.ImageUrl,
                     GenreName = ugl.Game.Genre.Name,
+                    IsFavourite = ugl.IsFavourite,
                 })
                 .ToListAsync();
 
@@ -138,7 +139,8 @@
                     Id = uf.Game.Id,
                     Name = uf.Game.Name,
                     ImageUrl = uf.Game.ImageUrl,
-                    GenreName = uf.Game.Genre.Name
+                    GenreName = uf.Game.Genre.Name,
+                    IsFavourite = uf.IsFavourite,
                 })
                 .ToListAsync();
 

@@ -1,0 +1,66 @@
+﻿@model UserPlayedGameViewModel
+
+@{
+    ViewData["Title"] = "Played Games";
+}
+
+<div class="container">
+    <div class="text-center mb-4">
+
+        <h1>My Played Games</h1>
+
+        <hr/>
+
+        <p>For all the things you've gone through already!</p>
+
+    </div>
+
+    @if (Model.Games.Any())
+    {
+        <div class="games-grid">
+
+            @foreach (GameListViewModel game in Model.Games)
+            {
+                <div class="game-card">
+
+                    <a asp-area="" asp-controller="Game" asp-action="Details" asp-route-id="@game.Id">
+
+                        <img src="@(string.IsNullOrWhiteSpace(game.ImageUrl) ? "/images/placeholder.jpg" : game.ImageUrl)" alt="@game.Name" class="game-image" />
+
+                    </a>
+
+                    <div class="game-card-content">
+
+                        <h3>@game.Name</h3>
+
+                        @if (game.ShowGenre)
+                        {
+                            <p>@game.GenreName</p>
+                        }
+
+                        <form asp-area="" asp-controller="UserPlayedGame" asp-action="Remove" method="post">
+
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="gameId" value="@game.Id" />
+                            <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+
+                            <button type="submit" class="btn btn-danger"> Remove from Played Games </button>
+
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center mt-5">
+
+            <h3>It seems you haven't added any played games to your list yet!</h3>
+            <p>You can visit our catalogue via the below button, and add any games you've played!</p>
+
+            <a asp-area="" asp-controller="Game" asp-action="List" class="btn btn-primary mt-3"> Browse Games </a>
+
+        </div>
+    }
+</div>

@@ -15,12 +15,14 @@
         private readonly IGameService gameService;
         private readonly IGenreService genreService;
         private readonly IUserGameLibraryService userGameLibraryService;
+        private readonly IUserGameToPlayNextService userGameToPlayNextService;
 
-        public GameController(IGameService gameService, IGenreService genreService, IUserGameLibraryService userGameLibraryService)
+        public GameController(IGameService gameService, IGenreService genreService, IUserGameLibraryService userGameLibraryService, IUserGameToPlayNextService userGameToPlayNextService)
         {
             this.gameService = gameService;
             this.genreService = genreService;
             this.userGameLibraryService = userGameLibraryService;
+            this.userGameToPlayNextService = userGameToPlayNextService;
         }
 
         [HttpGet]
@@ -92,6 +94,21 @@
 
             string? userId = GetUserId();
 
+            bool isInLibrary = false;
+            bool isInPlayNext = false;
+
+            if (!string.IsNullOrWhiteSpace(userId))
+            {
+                isInLibrary = await userGameLibraryService
+                    .IsInLibraryAsync(userId, gameDetailsDto.Id);
+
+                if (isInLibrary)
+                {
+                    isInPlayNext = await userGameToPlayNextService
+                        .IsGameToPlayNextAsync(userId, gameDetailsDto.Id);
+                }
+            }
+
             bool isOwner = !string.IsNullOrWhiteSpace(userId)
                 && gameDetailsDto.CreatedByUserId == userId;
 
@@ -106,6 +123,8 @@
                 ImageUrl = gameDetailsDto.ImageUrl,
                 ReleaseDate = gameDetailsDto.ReleaseDate,
                 IsOwner = isOwner,
+                IsInLibrary = isInLibrary,
+                IsInPlayNext = isInPlayNext,
             };
 
 

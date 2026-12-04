@@ -1,0 +1,39 @@
+﻿@model UserGameToPlayNextViewModel
+
+@{
+    ViewData["Title"] = "Games to Play Next";
+}
+
+<div class="container">
+    <div class="text-center mb-4">
+
+        <h1>Games to Play Next</h1>
+        <hr />
+        <p>Your next chapter awaits below!</p>
+
+    </div>
+
+    @if (Model.Games.Any())
+    {
+        <div class="games-grid">
+
+            <div class="flex-container">
+                @foreach (GameListViewModel game in Model.Games)
+                {
+                    <partial name="_FavouriteGamePartial" model="game" />
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center mt-5">
+
+            <h3>You don't have any games to play next!</h3>
+            <p> Check out all of our games to add a few to your Play Next list! </p>
+
+            <a asp-area="" asp-controller="UserGameLibrary" asp-action="List" class="btn btn-primary mt-3"> Browse Library </a>
+
+        </div>
+    }
+</div>
