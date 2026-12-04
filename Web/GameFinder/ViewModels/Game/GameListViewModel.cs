@@ -20,5 +20,7 @@ namespace GameFinder.ViewModels.Game
         public bool IsFavourite { get; set; }
 
         public bool IsInPlayNext { get; set; }
+
+        public bool IsPlayed { get; set; }
     }
 }

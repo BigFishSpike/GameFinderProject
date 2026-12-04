@@ -51,6 +51,16 @@
             <button type="submit"class="btn @(Model.IsInPlayNext ? "btn-danger" : "btn-primary") btn-sm"> @(Model.IsInPlayNext ? "Remove from Play Next list" : "Add to Play Next list") </button>
         </form>
 
+        <form asp-controller="UserPlayedGame" asp-action="@(Model.IsPlayed ? "Remove" : "Add")" method="post" class="text-center mb-3">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="gameId" value="@Model.Id" />
+            <input type="hidden" name="returnUrl" value="@Url.Action("List", "UserGameLibrary")" />
+
+            <button type="submit" class="btn @(Model.IsPlayed ? "btn-danger" : "btn-success") btn-sm"> @(Model.IsPlayed ? "Remove from Played Games" : "Mark as Played") </button>
+        </form>
+
         <form asp-controller="UserGameLibrary" asp-action="Remove" method="post">
 
             @Html.AntiForgeryToken()

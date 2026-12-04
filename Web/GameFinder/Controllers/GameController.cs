@@ -16,13 +16,19 @@
         private readonly IGenreService genreService;
         private readonly IUserGameLibraryService userGameLibraryService;
         private readonly IUserGameToPlayNextService userGameToPlayNextService;
+        private readonly IUserPlayedGameService userPlayedGameService;
 
-        public GameController(IGameService gameService, IGenreService genreService, IUserGameLibraryService userGameLibraryService, IUserGameToPlayNextService userGameToPlayNextService)
+        public GameController(IGameService gameService, 
+            IGenreService genreService,
+            IUserGameLibraryService userGameLibraryService, 
+            IUserGameToPlayNextService userGameToPlayNextService, 
+            IUserPlayedGameService userPlayedGameService  )
         {
             this.gameService = gameService;
             this.genreService = genreService;
             this.userGameLibraryService = userGameLibraryService;
             this.userGameToPlayNextService = userGameToPlayNextService;
+            this.userPlayedGameService = userPlayedGameService;
         }
 
         [HttpGet]
@@ -96,6 +102,7 @@
 
             bool isInLibrary = false;
             bool isInPlayNext = false;
+            bool isPlayed = false;
 
             if (!string.IsNullOrWhiteSpace(userId))
             {
@@ -107,6 +114,12 @@
                     isInPlayNext = await userGameToPlayNextService
                         .IsGameToPlayNextAsync(userId, gameDetailsDto.Id);
                 }
+            }
+
+            if (userId != null)
+            {
+                isPlayed = await userPlayedGameService.IsPlayedAsync(
+                    userId, gameDetailsDto.Id);
             }
 
             bool isOwner = !string.IsNullOrWhiteSpace(userId)
@@ -125,6 +138,7 @@
                 IsOwner = isOwner,
                 IsInLibrary = isInLibrary,
                 IsInPlayNext = isInPlayNext,
+                IsPlayed = isPlayed
             };
 
 

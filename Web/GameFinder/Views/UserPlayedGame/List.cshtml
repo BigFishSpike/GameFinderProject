@@ -19,37 +19,13 @@
     {
         <div class="games-grid">
 
-            @foreach (GameListViewModel game in Model.Games)
-            {
-                <div class="game-card">
-
-                    <a asp-area="" asp-controller="Game" asp-action="Details" asp-route-id="@game.Id">
-
-                        <img src="@(string.IsNullOrWhiteSpace(game.ImageUrl) ? "/images/placeholder.jpg" : game.ImageUrl)" alt="@game.Name" class="game-image" />
-
-                    </a>
-
-                    <div class="game-card-content">
-
-                        <h3>@game.Name</h3>
-
-                        @if (game.ShowGenre)
-                        {
-                            <p>@game.GenreName</p>
-                        }
-
-                        <form asp-area="" asp-controller="UserPlayedGame" asp-action="Remove" method="post">
-
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="gameId" value="@game.Id" />
-                            <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
-
-                            <button type="submit" class="btn btn-danger"> Remove from Played Games </button>
-
-                        </form>
-                    </div>
-                </div>
-            }
+            <div class="flex-container">
+                @foreach (GameListViewModel game in Model.Games)
+                {
+                    <partial name="_FavouriteGamePartial" model="game" />
+                }
+            </div>
+            
         </div>
     }
     else

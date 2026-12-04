@@ -36,6 +36,18 @@
 
         </form>
     }
+    else if (Model.IsPlayed)
+    {
+        <form asp-controller="UserPlayedGame" asp-action="Remove" method="post" class="text-center mb-3">
+
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="gameId" value="@Model.Id" />
+            <input type="hidden" name="returnUrl" value="@Url.Action("List", "UserPlayedGame")" />
+
+            <button type="submit" class="btn btn-danger btn-sm"> Remove from Played Games </button>
+
+        </form>
+    }
     else
     {
         <form asp-controller="UserGameLibrary" asp-action="ToggleFavourite" method="post" class="text-center mb-3">

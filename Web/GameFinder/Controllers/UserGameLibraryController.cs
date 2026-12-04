@@ -10,11 +10,12 @@
     {
         private readonly IUserGameLibraryService userGameLibraryService;
         private readonly IUserGameToPlayNextService userGameToPlayNextService;
-
-        public UserGameLibraryController(IUserGameLibraryService userGameLibraryService, IUserGameToPlayNextService userGameToPlayNextService)
+        private readonly IUserPlayedGameService userPlayedGameService;
+        public UserGameLibraryController(IUserGameLibraryService userGameLibraryService, IUserGameToPlayNextService userGameToPlayNextService, IUserPlayedGameService userPlayedGameService)
         {
             this.userGameLibraryService = userGameLibraryService;
             this.userGameToPlayNextService = userGameToPlayNextService;
+            this.userPlayedGameService = userPlayedGameService;
         }
 
         [HttpGet]
@@ -37,6 +38,13 @@
                 .Select(game => game.Id)
                 .ToHashSet();
 
+            IEnumerable<GameDto> playedGames = await userPlayedGameService
+                .GetUserPlayedGamesAsync(userId);
+
+            HashSet<int> playedGameIds = playedGames
+                .Select(game => game.Id)
+                .ToHashSet();
+
             UserGameLibraryViewModel libraryViewModel = new UserGameLibraryViewModel
             { 
                 Games = userGames
@@ -48,7 +56,8 @@
                     GenreName = game.GenreName,
                     ShowGenre = true,
                     IsFavourite = game.IsFavourite,
-                    IsInPlayNext = playNextGameIds.Contains(game.Id)
+                    IsInPlayNext = playNextGameIds.Contains(game.Id),
+                    IsPlayed = playedGameIds.Contains(game.Id)
                 })
                 .ToList(),
             };

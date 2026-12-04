@@ -28,5 +28,7 @@
         public bool IsInLibrary { get; set; }
 
         public bool IsInPlayNext { get; set; }
+
+        public bool IsPlayed { get; set; }
     }
 }

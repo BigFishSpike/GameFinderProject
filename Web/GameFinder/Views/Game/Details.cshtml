@@ -74,41 +74,54 @@
                  <h5>Game overview:</h5>
                 <p>@Model.Description</p>
 
-                @if (Model.IsInLibrary)
-                {
-                    <div class="mt-3">
-                        @if (Model.IsInPlayNext)
-                        {
-                            <form asp-controller="UserGameToPlayNext" asp-action="Remove" method="post">
+                <div class="mt-3 d-flex align-items-center gap-2 flex-wrap">
 
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="gameId" value="@Model.Id" />
+                    @if (Model.IsInLibrary)
+                    {
+                        <form asp-controller="UserGameToPlayNext" asp-action="@(Model.IsInPlayNext ? "Remove" : "Add")" method="post">
 
-                                <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Game", new { id = Model.Id })" />
+                            @Html.AntiForgeryToken()
 
-                                <button type="submit" class="btn btn-primary"> Remove from Play Next list </button>
+                            <input type="hidden" name="gameId" value="@Model.Id" />
+                            <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Game", new { id = Model.Id })" />
 
-                            </form>
-                        }
-                        else
-                        {
-                            <form asp-controller="UserGameToPlayNext" asp-action="Add" method="post">
-                                @Html.AntiForgeryToken()
+                            <button type="submit" class="btn @(Model.IsInPlayNext ? "btn-danger" : "btn-primary")">
 
-                                <input type="hidden" name="gameId" value="@Model.Id" />
-                                <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Game", new { id = Model.Id })" />
+                                @(Model.IsInPlayNext ? "Remove from Play Next list" : "Add to Play Next list")
 
-                                <button type="submit" class="btn btn-primary"> Add to Play Next list </button>
+                            </button>
 
-                            </form>
-                        }
-                    </div>
-                }
+                        </form>
+                    }
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <form asp-controller="UserPlayedGame" asp-action="@(Model.IsPlayed ? "Remove" : "Add")" method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden" name="gameId" value="@Model.Id" />
+                            <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Game", new { id = Model.Id })" />
+
+                            <button type="submit" class="btn @(Model.IsPlayed ? "btn-danger" : "btn-success")">
+
+                                @(Model.IsPlayed ? "Remove from Played Games" : "Mark as Played")
+
+                            </button>
+
+                        </form>
+                    }
+
+                </div>
+
                 @if (Model.IsOwner || User.IsInRole(Administrator))
                 {
-                    <a asp-controller="Game" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary"> <i class="bi bi-pencil-square"></i> Edit Game </a>
+                    <div class="mt-4 d-flex gap-2 flex-wrap">
+                        <a asp-controller="Game" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary"> <i class="bi bi-pencil-square"></i> Edit Game </a>
+                        
+                        <a asp-controller="Game" asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger"> Delete Game </a>
 
-                    <a asp-controller="Game" asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger"> Delete Game </a>
+                    </div>
                 }
 
             </div>
