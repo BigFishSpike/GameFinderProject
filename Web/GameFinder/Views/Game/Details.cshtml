@@ -10,20 +10,24 @@
 <div class="card game-details-card">
     <div class="card-body">
 
-        <div class="row justify-content-center g-4">
+        <div class="row g-4 align-items-start">
 
-            <div class="col-md-4">
+            <div class="col-md-5">
 
-                <div class="card">
+                <div class="game-details-image-card">
 
-                    <img src="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/placeholder.jpg" : Model.ImageUrl)" alt="@Model.Name" />
-
+                    <img src="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "/images/placeholder.jpg" : Model.ImageUrl)"  alt="@Model.Name" class="game-details-image" />
+                
                 </div>
 
             </div>
 
-            <div class="col-md-8">
-               
+            <div class="col-md-7">
+
+                <p>
+                    <strong>Genre: </strong> @Model.GenreName
+                </p>
+
                 <p>
                     <strong>Difficulties:</strong>
 
@@ -72,51 +76,194 @@
                 <p> <strong>Release date:</strong> @Model.ReleaseDate.ToString(ApplicationDateFormat) </p>
 
                  <h5>Game overview:</h5>
-                <p>@Model.Description</p>
 
-                <div class="mt-3 d-flex align-items-center gap-2 flex-wrap">
+                <p class="game-description @(Model.Description?.Length > 500 ? "description-long" : Model.Description?.Length > 200 ? "description-medium" : "description-short")"> @Model.Description </p>
+              
+                <div class="mt-4">
+                    <div class="row g-3">
 
-                    @if (Model.IsInLibrary)
-                    {
-                        <form asp-controller="UserGameToPlayNext" asp-action="@(Model.IsInPlayNext ? "Remove" : "Add")" method="post">
+                        <div class="col-md-6 border-end">
+                            <h5>Overall rating:</h5>
 
-                            @Html.AntiForgeryToken()
+                            @if (Model.AverageRating.HasValue)
+                            {
+                                <p class="mb-1">  <i class="bi bi-star-fill text-warning"></i> <strong>@Model.AverageRating.Value.ToString("0.#") / 5 </strong> </p>
+                            }
+                            else
+                            {
+                                <p class="rating-text mb-1">Not rated yet</p>
+                            }
 
-                            <input type="hidden" name="gameId" value="@Model.Id" />
-                            <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Game", new { id = Model.Id })" />
+                            <small class="rating-text"> @Model.RatingCount @(Model.RatingCount == 1 ? "rating" : "ratings") </small>
 
-                            <button type="submit" class="btn @(Model.IsInPlayNext ? "btn-danger" : "btn-primary")">
+                        </div>
 
-                                @(Model.IsInPlayNext ? "Remove from Play Next list" : "Add to Play Next list")
+                        <div class="col-md-6">
 
-                            </button>
+                            <h5>Your rating:</h5>
 
-                        </form>
-                    }
+                            @if (User.Identity?.IsAuthenticated == true && Model.IsInLibrary)
+                            {
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
 
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <form asp-controller="UserPlayedGame" asp-action="@(Model.IsPlayed ? "Remove" : "Add")" method="post">
+                                    <form asp-controller="UserGameRating" asp-action="AddOrUpdate" method="post" class="d-flex align-items-center gap-2">
 
-                            @Html.AntiForgeryToken()
+                                        @Html.AntiForgeryToken()
 
-                            <input type="hidden" name="gameId" value="@Model.Id" />
-                            <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Game", new { id = Model.Id })" />
+                                        <input type="hidden" name="GameId" value="@Model.Id" />
 
-                            <button type="submit" class="btn @(Model.IsPlayed ? "btn-danger" : "btn-success")">
+                                        <select name="Rating" class="form-select form-select-sm" style="width: 75px;">
 
-                                @(Model.IsPlayed ? "Remove from Played Games" : "Mark as Played")
+                                            @for (int rating = 1; rating <= 5; rating++)
+                                            {
+                                                if (Model.UserRating == rating)
+                                                {
+                                                    <option value="@rating" selected>@rating</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@rating">@rating</option>
+                                                }
+                                            }
+                                        </select>
 
-                            </button>
+                                        <button type="submit" class="btn btn-primary btn-sm">  @(Model.UserRating.HasValue ? "Update" : "Rate") </button>
 
-                        </form>
-                    }
+                                    </form>
 
+                                    @if (Model.UserRating.HasValue)
+                                    {
+                                        <form asp-controller="UserGameRating" asp-action="Remove" method="post">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden" name="GameId" value="@Model.Id" />
+
+                                            <button type="submit" class="btn btn-danger btn-sm"> Remove </button>
+                                        </form>
+                                    }
+                                </div>
+
+                                @if (Model.UserRating.HasValue)
+                                {
+                                    <small class="rating-text d-block mt-2"> You've rated this game: <strong> @Model.UserRating out of 5 </strong>! </small>
+                                }
+                                else
+                                {
+                                    <small class="rating-text d-block mt-2"> You've not rated this game yet! </small>
+                                }
+
+                            }
+                            else
+                            {
+                                <p class="rating-text"> Add this game to your library to rate it! </p>
+                            }
+                        </div>
+
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+
+                <div class="mt-3">
+                    <h5 class="mb-3">Game actions</h5>
+
+                    <div class="d-flex align-items-center gap-2 flex-wrap game-actions">
+
+                        @if (Model.IsInLibrary)
+                        {
+                            <form asp-controller="UserGameLibrary" asp-action="Remove" method="post" 
+                            
+                            onsubmit="return confirm('Are you sure you want to remove this game from your library?\n\nThis will also remove all of the following, if any apply:\n\n- Your Favourite status\n- Your Played Games record\n- Your Play Next record\n- Your Game rating\n\nThis action cannot be undone.')">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden" name="gameId" value="@Model.Id" />
+                                <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Game", new { id = Model.Id })" />
+
+                                <button type="submit" class="game-action-button active" data-bs-toggle="tooltip" title="Remove from Library" aria-label="Remove from Library">
+
+                                    <i class="bi bi-bookmark-check-fill"></i>
+
+                                </button>
+
+                            </form>
+                        }
+                        else
+                        {
+                            <form asp-controller="UserGameLibrary" asp-action="Add" method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden" name="gameId" value="@Model.Id" />
+                                <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Game", new { id = Model.Id })" />
+
+                                <button type="submit" class="game-action-button" data-bs-toggle="tooltip" title="Add to Library" aria-label="Add to Library"> 
+                                    
+                                    <i class="bi bi-bookmark-plus"></i>
+
+                                </button>
+                            </form>
+                        }
+
+                        @if (Model.IsInLibrary)
+                        {
+                            <form asp-controller="UserGameLibrary" asp-action="ToggleFavourite" method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden" name="gameId" value="@Model.Id" />
+                                <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Game", new { id = Model.Id })" />
+
+                                <button type="submit" class="game-action-button @(Model.IsFavourite ? "active" : "")" data-bs-toggle="tooltip"
+                                
+                                    title="@(Model.IsFavourite ? "Remove from Favourites" : "Add to Favourites")"
+                                    aria-label="@(Model.IsFavourite ? "Remove from Favourites" : "Add to Favourites")">
+                                    <i class="bi @(Model.IsFavourite ? "bi-heart-fill" : "bi-heart")"></i>
+
+                                </button>
+                            </form>
+
+                            <form asp-controller="UserGameToPlayNext" asp-action="@(Model.IsInPlayNext ? "Remove" : "Add")" method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden" name="gameId" value="@Model.Id" />
+                                <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Game", new { id = Model.Id })" />
+
+                                <button type="submit" class="game-action-button @(Model.IsInPlayNext ? "active" : "")" data-bs-toggle="tooltip"
+
+                                        title="@(Model.IsInPlayNext ? "Remove from Play Next" : "Add to Play Next")"
+                                        aria-label="@(Model.IsInPlayNext ? "Remove from Play Next" : "Add to Play Next")">
+                                        <i class="bi @(Model.IsInPlayNext ? "bi-play-circle-fill" : "bi-play-circle")"></i>
+
+                                </button>
+                            </form>
+
+                            <form asp-controller="UserPlayedGame"asp-action="@(Model.IsPlayed ? "Remove" : "Add")" method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden" name="gameId" value="@Model.Id" />
+                                <input type="hidden" name="returnUrl" value="@Url.Action("Details", "Game", new { id = Model.Id })" />
+
+                                <button type="submit" class="game-action-button @(Model.IsPlayed ? "active" : "")" data-bs-toggle="tooltip"
+
+                                        title="@(Model.IsPlayed ? "Remove from Played Games" : "Mark as Played")"
+                                        aria-label="@(Model.IsPlayed ? "Remove from Played Games" : "Mark as Played")">
+                                        <i class="bi @(Model.IsPlayed ? "bi-check-circle-fill" : "bi-check-circle")"></i>
+
+                                </button>
+                            </form>
+                        }
+                    </div>
                 </div>
 
                 @if (Model.IsOwner || User.IsInRole(Administrator))
                 {
                     <div class="mt-4 d-flex gap-2 flex-wrap">
+
                         <a asp-controller="Game" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary"> <i class="bi bi-pencil-square"></i> Edit Game </a>
                         
                         <a asp-controller="Game" asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger"> Delete Game </a>
@@ -129,3 +276,12 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('[data-bs-toggle="tooltip"]')
+            .forEach(element => {
+                new bootstrap.Tooltip(element);
+            });
+    </script>
+}

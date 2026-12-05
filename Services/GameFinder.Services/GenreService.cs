@@ -1,9 +1,9 @@
 ﻿namespace GameFinder.Services
 {
-    using GameFinder.Data;
-    using GameFinder.Data.Models;
-    using GameFinder.Services.DTOs;
-    using GameFinder.Services.Interfaces;
+    using Data;
+    using Data.Models;
+    using Services.DTOs;
+    using Services.Interfaces;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Logging;
 
@@ -68,6 +68,15 @@
                         Id = ga.Id,
                         Name = ga.Name,
                         ImageUrl = ga.ImageUrl,
+                        GenreName = g.Name,
+
+                        AverageRating = dbContext.UserGameRatings
+                        .Where(r => r.GameId == ga.Id)
+                        .Select(r => (decimal?)r.Rating)
+                        .Average(),
+
+                        RatingCount = dbContext.UserGameRatings
+                        .Count(r => r.GameId == ga.Id)
                     })
                     .ToList()
                 })

@@ -26,8 +26,13 @@
 
         public DateOnly ReleaseDate { get; set; }
 
+        public string GenreName { get; set; } = null!;
         public int GenreId { get; set; }
 
         public string? CreatedByUserId { get; set; }
+
+        public decimal? AverageRating { get; set; }
+
+        public int RatingCount { get; set; }
     }
 }

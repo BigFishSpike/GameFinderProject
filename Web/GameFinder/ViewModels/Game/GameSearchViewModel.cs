@@ -1,9 +1,8 @@
-﻿using GameFinder.Data.Models.Enums;
-using GameFinder.ViewModels.Genre;
-using System.ComponentModel.DataAnnotations;
-
-namespace GameFinder.ViewModels.Game
+﻿namespace GameFinder.ViewModels.Game
 {
+    using Data.Models.Enums;
+    using ViewModels.Genre;
+
     public class GameSearchViewModel
     {
         public string? Genre { get; set; }

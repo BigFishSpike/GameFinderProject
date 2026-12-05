@@ -1,7 +1,5 @@
 ﻿namespace GameFinder.Data.Models
 {
-    using GameFinder.Data.Models;
-    using GameFinder.Data.Models.Enums;
     using Microsoft.AspNetCore.Identity;
     using System.ComponentModel.DataAnnotations;
     using System.ComponentModel.DataAnnotations.Schema;

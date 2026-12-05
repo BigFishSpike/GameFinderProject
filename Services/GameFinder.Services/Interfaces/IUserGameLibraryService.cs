@@ -4,7 +4,7 @@
 
     public interface IUserGameLibraryService
     {
-        Task<bool> AddGameToLibraryAsync(string userId, int gameId);
+        Task<bool>  AddGameToLibraryAsync(string userId, int gameId);
 
         Task<bool> RemoveFromLibraryAsync(string userId, int gameId);
 

@@ -1,7 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace GameFinder.ViewModels.Game
+﻿namespace GameFinder.ViewModels.Game
 {
+    using System.ComponentModel.DataAnnotations;
+
     public class GameListViewModel
     {
         [Key]
@@ -15,12 +15,8 @@ namespace GameFinder.ViewModels.Game
         [Required]
         public string GenreName { get; set; } = null!;
 
-        public bool ShowGenre { get; set; } = true; 
-        
-        public bool IsFavourite { get; set; }
+        public decimal? AverageRating { get; set; }
 
-        public bool IsInPlayNext { get; set; }
-
-        public bool IsPlayed { get; set; }
+        public int RatingCount { get; set; }
     }
 }

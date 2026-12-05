@@ -12,12 +12,10 @@
     public class GenreController : BaseController
     {
         private readonly IGenreService genreService;
-        private readonly IUserGameLibraryService userGameLibraryService;
 
-        public GenreController(IGenreService genreService, IUserGameLibraryService userGameLibraryService)
+        public GenreController(IGenreService genreService)
         {
             this.genreService = genreService;
-            this.userGameLibraryService = userGameLibraryService;
         }
 
         [HttpGet]
@@ -78,17 +76,6 @@
 
             bool isOwner = !string.IsNullOrWhiteSpace(userId) && genreDetailsDto.CreatedByUserId == userId;
 
-            HashSet<int> favouriteGameIds = new HashSet<int>();
-
-            if (userId != null)
-            {
-                IEnumerable<GameDto> favourites = await userGameLibraryService.GetUserLibraryAsync(userId);
-
-                favouriteGameIds = favourites
-                    .Select(g => g.Id)
-                    .ToHashSet();
-            }
-
             GenreDetailsViewModel? genreDetailsViewModel = new GenreDetailsViewModel
             {
                 Id = genreDetailsDto.Id,
@@ -103,8 +90,9 @@
                     Id = gm.Id,
                     Name = gm.Name,
                     ImageUrl = gm.ImageUrl,
-                    ShowGenre = false,
-                    IsFavourite = favouriteGameIds.Contains(gm.Id),
+                    GenreName = genreDetailsDto.Name,
+                    AverageRating = gm.AverageRating,
+                    RatingCount = gm.RatingCount
                 })
                 .ToList()
             };

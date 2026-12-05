@@ -199,9 +199,9 @@ namespace GameFinder.Data.Migrations
                         new
                         {
                             Id = 16,
-                            Description = ".",
+                            Description = "You are the chosen three, sworn to avenge your fallen king, and remove the chaos from this land once and for all. Venture forth, heroes - battle, level up, and even die only to rise again. Do all of it, FOR THE KING!",
                             GenreId = 1,
-                            ImageUrl = "https://upload.wikimedia.org/wikipedia/en/1/15/The_Elder_Scrolls_V_Skyrim_cover.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+                            ImageUrl = "https://store-images.s-microsoft.com/image/apps.16651.67711513064732812.145475d0-7ca9-46cd-80c8-14a5857a18e2.cd24e81c-f3aa-449d-a3ab-7127f9227ba3",
                             Name = "For The King",
                             ReleaseDate = new DateOnly(2018, 4, 19)
                         },

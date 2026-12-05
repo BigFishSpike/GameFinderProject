@@ -27,6 +27,8 @@ namespace GameFinder
             builder.Services.AddScoped<IUserGameLibraryService, UserGameLibraryService>();
             builder.Services.AddScoped<IUserGameToPlayNextService, UserGameToPlayNextService>();
             builder.Services.AddScoped<IUserPlayedGameService, UserPlayedGameService>();
+            builder.Services.AddScoped<IUserGameRatingService, UserGameRatingService>();
+
 
             builder.Services.AddDefaultIdentity<IdentityUser>(opt =>
             {

@@ -24,10 +24,11 @@
 
 <div class = "flex-container">
 
-@foreach (GameListViewModel game in Model.Games)
-{
-    <partial name="_GamesPartial" model="game"/>
-}
+    @foreach (GameListViewModel game in Model.Games)
+    {
+            <partial name="_GameLibraryPartial" model="game" />
+    }
+
 </div>
 
 @if (Model.TotalPages > 1)

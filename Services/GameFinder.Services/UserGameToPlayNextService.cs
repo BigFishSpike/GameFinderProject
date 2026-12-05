@@ -20,7 +20,7 @@
 
         public async Task<IEnumerable<GameDto>> GetGamesToPlayNextAsync(string userId)
         {
-            IEnumerable<GameDto> games = await dbContext.UserGameToPlayNext
+            List<GameDto> games = await dbContext.UserGameToPlayNext
                 .Where(ug => ug.UserId == userId)
                 .OrderBy(ug => ug.Game.Name)
                 .Select(ug => new GameDto
@@ -28,11 +28,19 @@
                     Id = ug.Game.Id,
                     Name = ug.Game.Name,
                     ImageUrl = ug.Game.ImageUrl,
-                    GenreName = ug.Game.Genre.Name
+                    GenreName = ug.Game.Genre.Name,
+
+                    AverageRating = dbContext.UserGameRatings
+                    .Where(r => r.GameId == ug.Game.Id)
+                    .Select(r => (decimal?)r.Rating)
+                    .Average(),
+
+                    RatingCount = dbContext.UserGameRatings
+                    .Count(r => r.GameId == ug.Game.Id)
                 })
                 .ToListAsync();
 
-            logger.LogInformation("Retrieved {Count} games to play next for user {UserId}.", games.Count(), userId);
+            logger.LogInformation("Retrieved {Count} games to play next for user {UserId}.", games.Count, userId);
 
             return games;
         }
@@ -108,6 +116,16 @@
         {
             if (string.IsNullOrWhiteSpace(userId) || gameId <= 0)
             {
+                return false;
+            }
+
+            bool isInLibrary = await dbContext.UserGameLibrary
+                .AnyAsync(ugl => ugl.UserId == userId && ugl.GameId == gameId);
+
+            if (!isInLibrary)
+            {
+                logger.LogWarning("User {UserId} attempted to remove game {GameId} from Play Next, but the game is not in their library.", userId, gameId);
+
                 return false;
             }
 

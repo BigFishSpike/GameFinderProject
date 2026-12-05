@@ -1,21 +1,18 @@
 ﻿namespace GameFinder.Controllers
 {
-    using GameFinder.Services.DTOs;
-    using GameFinder.Services.Interfaces;
-    using GameFinder.ViewModels.Game;
-    using GameFinder.ViewModels.User;
+    using Services.DTOs;
+    using Services.Interfaces;
+    using ViewModels.Game;
+    using ViewModels.User;
     using Microsoft.AspNetCore.Mvc;
 
     public class UserGameLibraryController : BaseController
     {
         private readonly IUserGameLibraryService userGameLibraryService;
-        private readonly IUserGameToPlayNextService userGameToPlayNextService;
-        private readonly IUserPlayedGameService userPlayedGameService;
-        public UserGameLibraryController(IUserGameLibraryService userGameLibraryService, IUserGameToPlayNextService userGameToPlayNextService, IUserPlayedGameService userPlayedGameService)
+
+        public UserGameLibraryController(IUserGameLibraryService userGameLibraryService)
         {
             this.userGameLibraryService = userGameLibraryService;
-            this.userGameToPlayNextService = userGameToPlayNextService;
-            this.userPlayedGameService = userPlayedGameService;
         }
 
         [HttpGet]
@@ -31,20 +28,6 @@
             IEnumerable<GameDto> userGames = await userGameLibraryService
                 .GetUserLibraryAsync(userId);
 
-            IEnumerable<GameDto> gamesToPlayNext = await userGameToPlayNextService
-                .GetGamesToPlayNextAsync(userId);
-
-            HashSet<int> playNextGameIds = gamesToPlayNext
-                .Select(game => game.Id)
-                .ToHashSet();
-
-            IEnumerable<GameDto> playedGames = await userPlayedGameService
-                .GetUserPlayedGamesAsync(userId);
-
-            HashSet<int> playedGameIds = playedGames
-                .Select(game => game.Id)
-                .ToHashSet();
-
             UserGameLibraryViewModel libraryViewModel = new UserGameLibraryViewModel
             { 
                 Games = userGames
@@ -54,10 +37,8 @@
                     Name = game.Name,
                     ImageUrl = game.ImageUrl,
                     GenreName = game.GenreName,
-                    ShowGenre = true,
-                    IsFavourite = game.IsFavourite,
-                    IsInPlayNext = playNextGameIds.Contains(game.Id),
-                    IsPlayed = playedGameIds.Contains(game.Id)
+                    AverageRating = game.AverageRating,
+                    RatingCount = game.RatingCount
                 })
                 .ToList(),
             };
@@ -76,9 +57,17 @@
                 return Challenge();
             }
 
-            await userGameLibraryService.AddGameToLibraryAsync(userId, gameId);
+            bool added = await userGameLibraryService
+                .AddGameToLibraryAsync(userId, gameId);
 
-            TempData["SuccessMessage"] = "The game has been added to your Library!";
+            if (added)
+            {
+                TempData["SuccessMessage"] = "The game has been added to your Library!";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "The game could not be added to your Library.";
+            }
 
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             {
@@ -110,8 +99,8 @@
                         Name = game.Name,
                         ImageUrl = game.ImageUrl,
                         GenreName = game.GenreName,
-                        ShowGenre = true,
-                        IsFavourite = game.IsFavourite,
+                        AverageRating = game.AverageRating,
+                        RatingCount = game.RatingCount
                     })
                     .ToList(),
             };
@@ -134,9 +123,11 @@
 
             if (updated)
             {
-                bool isFavourite = (await userGameLibraryService
-                    .GetFavouriteGamesAsync(userId))
-                    .Any(game => game.Id == gameId);
+                IEnumerable<GameDto> userLibrary = await userGameLibraryService
+                    .GetUserLibraryAsync(userId);
+
+                bool isFavourite = userLibrary
+                    .Any(game => game.Id == gameId && game.IsFavourite);
 
                 if (isFavourite)
                 {
@@ -149,7 +140,7 @@
             }
             else
             {
-                TempData["ErrorMessage"] = "The game could not be added to Favourites. Please try again.";
+                TempData["ErrorMessage"] = "The favourite status could not be updated. Please try again.";
             }
 
             if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
@@ -204,11 +195,11 @@
 
             if (removed)
             {
-                TempData["SuccessMessage"] = "The game has been removed from your Library.";
+                TempData["SuccessMessage"] = "The game has been removed from your Library, including its associated personal records.";
             }
             else
             {
-                TempData["ErrorMessage"] = "Game not found.";
+                TempData["ErrorMessage"] = "The game could not be removed from your Library. It may no longer exist in your collection.";
             }
 
             if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))

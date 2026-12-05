@@ -19,5 +19,7 @@
             = new List<GameListViewModel>();
 
         public bool IsOwner { get; set; }
+
+        public bool IsFavourite { get; set; }
     }
 }

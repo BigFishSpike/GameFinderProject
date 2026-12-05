@@ -17,18 +17,21 @@
         private readonly IUserGameLibraryService userGameLibraryService;
         private readonly IUserGameToPlayNextService userGameToPlayNextService;
         private readonly IUserPlayedGameService userPlayedGameService;
+        private readonly IUserGameRatingService userGameRatingService;
 
         public GameController(IGameService gameService, 
             IGenreService genreService,
             IUserGameLibraryService userGameLibraryService, 
             IUserGameToPlayNextService userGameToPlayNextService, 
-            IUserPlayedGameService userPlayedGameService  )
+            IUserPlayedGameService userPlayedGameService,
+            IUserGameRatingService userGameRatingService)
         {
             this.gameService = gameService;
             this.genreService = genreService;
             this.userGameLibraryService = userGameLibraryService;
             this.userGameToPlayNextService = userGameToPlayNextService;
             this.userPlayedGameService = userPlayedGameService;
+            this.userGameRatingService = userGameRatingService;
         }
 
         [HttpGet]
@@ -50,7 +53,9 @@
                     Id = g.Id,
                     Name = g.Name,
                     ImageUrl = g.ImageUrl,
-                    GenreName = g.GenreName
+                    GenreName = g.GenreName,
+                    AverageRating = g.AverageRating,
+                    RatingCount = g.RatingCount
                 })
                 .ToList(),
 
@@ -58,22 +63,6 @@
                 TotalPages = pagedGames.TotalPages,
                 TotalItems = pagedGames.TotalItems
             };
-
-            string? userId = GetUserId();
-
-            if (userId != null)
-            {
-                IEnumerable<GameDto> favourites = await userGameLibraryService.GetUserLibraryAsync(userId);
-
-                HashSet<int> favouriteGameIds = favourites
-                    .Select(g => g.Id)
-                    .ToHashSet();
-
-                foreach (GameListViewModel game in model.Games)
-                {
-                    game.IsFavourite = favouriteGameIds.Contains(game.Id);
-                }
-            }
 
             return View(model);
         }
@@ -99,10 +88,12 @@
             }
 
             string? userId = GetUserId();
+            int? userRating = null;
 
             bool isInLibrary = false;
             bool isInPlayNext = false;
             bool isPlayed = false;
+            bool isFavourite = false;
 
             if (!string.IsNullOrWhiteSpace(userId))
             {
@@ -113,13 +104,19 @@
                 {
                     isInPlayNext = await userGameToPlayNextService
                         .IsGameToPlayNextAsync(userId, gameDetailsDto.Id);
-                }
-            }
 
-            if (userId != null)
-            {
-                isPlayed = await userPlayedGameService.IsPlayedAsync(
-                    userId, gameDetailsDto.Id);
+                    isPlayed = await userPlayedGameService
+                        .IsPlayedAsync(userId, gameDetailsDto.Id);
+
+                    userRating = await userGameRatingService
+                        .GetUserGameRatingAsync(userId, gameDetailsDto.Id);
+
+                    IEnumerable<GameDto> userLibrary = await userGameLibraryService
+                        .GetUserLibraryAsync(userId);
+
+                    isFavourite = userLibrary
+                        .Any(game => game.Id == gameDetailsDto.Id && game.IsFavourite);
+                }
             }
 
             bool isOwner = !string.IsNullOrWhiteSpace(userId)
@@ -132,13 +129,18 @@
                 Description = gameDetailsDto.Description,
                 Difficulties = gameDetailsDto.Difficulties,
                 PlayerOptions = gameDetailsDto.PlayerOptions,
+                GenreName = gameDetailsDto.GenreName,
                 Modes = gameDetailsDto.Modes,
                 ImageUrl = gameDetailsDto.ImageUrl,
                 ReleaseDate = gameDetailsDto.ReleaseDate,
                 IsOwner = isOwner,
                 IsInLibrary = isInLibrary,
                 IsInPlayNext = isInPlayNext,
-                IsPlayed = isPlayed
+                IsPlayed = isPlayed,
+                UserRating = userRating,
+                AverageRating = gameDetailsDto.AverageRating,
+                RatingCount = gameDetailsDto.RatingCount,
+                IsFavourite = isFavourite
             };
 
 
@@ -192,34 +194,20 @@
             }
 
             gameModel.Games = pagedGames.Items
-                .Select(g => new GameListViewModel()
+                .Select(g => new GameListViewModel
                 {
                     Id = g.Id,
                     Name = g.Name,
                     ImageUrl = g.ImageUrl,
-                    ShowGenre = false,
+                    GenreName = g.GenreName,
+                    AverageRating = g.AverageRating,
+                    RatingCount = g.RatingCount
                 })
                 .ToList();
 
             gameModel.CurrentPage = pagedGames.CurrentPage;
             gameModel.TotalPages = pagedGames.TotalPages;
             gameModel.TotalItems = pagedGames.TotalItems;
-
-            string? userId = GetUserId();
-
-            if (userId != null)
-            {
-                IEnumerable<GameDto> favourites = await userGameLibraryService.GetUserLibraryAsync(userId);
-
-                HashSet<int> favouriteGameIds = favourites
-                    .Select(g => g.Id)
-                    .ToHashSet();
-
-                foreach (GameListViewModel game in gameModel.Games)
-                {
-                    game.IsFavourite = favouriteGameIds.Contains(game.Id);
-                }
-            }
 
             gameModel.Genres = await GetGenres();
 

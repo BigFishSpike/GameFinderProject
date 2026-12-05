@@ -1,13 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace GameFinder.Services
+﻿namespace GameFinder.Services
 {
-    using GameFinder.Data;
-    using GameFinder.Data.Models;
-    using GameFinder.Services.DTOs;
-    using GameFinder.Services.Interfaces;
+    using Data;
+    using Data.Models;
+    using Services.DTOs;
+    using Services.Interfaces;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Logging;
 
@@ -32,7 +28,15 @@ namespace GameFinder.Services
                     Id = upg.Game.Id,
                     Name = upg.Game.Name,
                     ImageUrl = upg.Game.ImageUrl,
-                    GenreName = upg.Game.Genre.Name
+                    GenreName = upg.Game.Genre.Name,
+
+                    AverageRating = dbContext.UserGameRatings
+                    .Where(r => r.GameId == upg.Game.Id)
+                    .Select(r => (decimal?)r.Rating)
+                    .Average(),
+
+                    RatingCount = dbContext.UserGameRatings
+                    .Count(r => r.GameId == upg.Game.Id)
                 })
                 .ToListAsync();
 
@@ -59,9 +63,14 @@ namespace GameFinder.Services
                 return false;
             }
 
-            bool validUser = await dbContext.Users.AnyAsync(user => user.Id == userId);
+            bool validUser = await dbContext.Users
+                .AnyAsync(user => user.Id == userId);
 
-            bool validGame = await dbContext.Games.AnyAsync(game => game.Id == gameId);
+            bool validGame = await dbContext.Games
+                .AnyAsync(game => game.Id == gameId);
+
+            bool isInLibrary = await dbContext.UserGameLibrary
+                .AnyAsync(ugl => ugl.UserId == userId && ugl.GameId == gameId);
 
             if (!validUser)
             {
@@ -73,6 +82,13 @@ namespace GameFinder.Services
             if (!validGame)
             {
                 logger.LogWarning("User {UserId} couldn't mark game {GameId} as played because the game does not exist.", userId, gameId);
+
+                return false;
+            }
+
+            if (!isInLibrary)
+            {
+                logger.LogWarning("User {UserId} attempted to mark game {GameId} as played, but the game is not in their library.", userId, gameId);
 
                 return false;
             }
@@ -114,6 +130,16 @@ namespace GameFinder.Services
             if (playedGame == null)
             {
                 logger.LogWarning("User {UserId} attempted to remove game {GameId} from their Played Games, but it was not found.", userId, gameId);
+
+                return false;
+            }
+           
+            bool isInLibrary = await dbContext.UserGameLibrary
+                .AnyAsync(ugl => ugl.UserId == userId && ugl.GameId == gameId);
+
+            if (!isInLibrary)
+            {
+                logger.LogWarning("User {UserId} attempted to remove game {GameId} from Played Games, but the game is not in their library.", userId, gameId);
 
                 return false;
             }

@@ -36,8 +36,8 @@
                     Name = game.Name,
                     ImageUrl = game.ImageUrl,
                     GenreName = game.GenreName,
-                    ShowGenre = true,
-                    IsPlayed = true
+                    AverageRating = game.AverageRating,
+                    RatingCount = game.RatingCount
                 })
                 .ToList()
             };

@@ -31,14 +31,14 @@
             UserGameToPlayNextViewModel viewModel = new UserGameToPlayNextViewModel
             {
                 Games = gamesToPlayNext
-                    .Select(game => new GameListViewModel
+                .Select(game => new GameListViewModel
                     {
                         Id = game.Id,
                         Name = game.Name,
                         ImageUrl = game.ImageUrl,
                         GenreName = game.GenreName,
-                        ShowGenre = true,
-                        IsInPlayNext = true
+                        AverageRating = game.AverageRating,
+                        RatingCount = game.RatingCount
                     })
                     .ToList()
             };

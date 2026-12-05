@@ -1,9 +1,9 @@
 ﻿namespace GameFinder.Services
 {
-    using GameFinder.Data;
-    using GameFinder.Data.Models;
-    using GameFinder.Services.DTOs;
-    using GameFinder.Services.Interfaces;
+    using Data;
+    using Data.Models;
+    using Services.DTOs;
+    using Services.Interfaces;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Logging;
     public class GameService : IGameService
@@ -58,6 +58,15 @@
                     Id = g.Id,
                     Name = g.Name,
                     ImageUrl = g.ImageUrl,
+                    GenreName = g.Genre.Name,
+
+                    AverageRating = dbContext.UserGameRatings
+                    .Where(r => r.GameId == g.Id)
+                    .Select(r => (decimal?)r.Rating)
+                    .Average(),
+
+                    RatingCount = dbContext.UserGameRatings
+                    .Count(r => r.GameId == g.Id)
                 })
                 .ToListAsync();
 
@@ -88,6 +97,14 @@
                     Name = g.Name,
                     ImageUrl = g.ImageUrl,
                     GenreName = g.Genre.Name,
+
+                    AverageRating = dbContext.UserGameRatings
+                    .Where(r => r.GameId == g.Id)
+                    .Select(r => (decimal?)r.Rating)
+                    .Average(),
+
+                    RatingCount = dbContext.UserGameRatings
+                    .Count(r => r.GameId == g.Id)
                 })
                 .ToListAsync();
 
@@ -114,6 +131,7 @@
                     Name = g.Name,
                     Description = g.Description,
                     GenreId = g.Genre.Id,
+                    GenreName = g.Genre.Name,
                     CreatedByUserId = g.CreatedByUserId,
 
                     Difficulties = g.Difficulties
@@ -130,6 +148,14 @@
 
                     ImageUrl = g.ImageUrl,
                     ReleaseDate = g.ReleaseDate,
+
+                    AverageRating = dbContext.UserGameRatings
+                    .Where(r => r.GameId == g.Id)
+                    .Select(r => (decimal?)r.Rating)
+                    .Average(),
+
+                    RatingCount = dbContext.UserGameRatings
+                    .Count(r => r.GameId == g.Id)
                 })
                 .SingleOrDefaultAsync();
 

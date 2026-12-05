@@ -30,10 +30,18 @@
                     ImageUrl = ugl.Game.ImageUrl,
                     GenreName = ugl.Game.Genre.Name,
                     IsFavourite = ugl.IsFavourite,
+
+                    AverageRating = dbContext.UserGameRatings
+                    .Where(r => r.GameId == ugl.Game.Id)
+                    .Select(r => (decimal?)r.Rating)
+                    .Average(),
+
+                    RatingCount = dbContext.UserGameRatings
+                    .Count(r => r.GameId == ugl.Game.Id)
                 })
                 .ToListAsync();
 
-            logger.LogDebug("Retrieved {GameCount} all games for user {UserId}.", libraryGames.Count, userId);
+            logger.LogDebug("Retrieved {GameCount} games in the library of user {UserId}.", libraryGames.Count, userId);
 
             return libraryGames;
         }
@@ -94,6 +102,11 @@
 
         public async Task<bool> IsInLibraryAsync(string userId, int gameId)
         {
+            if (string.IsNullOrWhiteSpace(userId) || gameId <= 0)
+            {
+                return false;
+            }
+
             bool isInLibrary = await dbContext.UserGameLibrary
                 .AnyAsync(ugl => ugl.UserId == userId && ugl.GameId == gameId);
 
@@ -113,18 +126,34 @@
 
             UserGameLibrary? game = await dbContext.UserGameLibrary
                 .FirstOrDefaultAsync(uf => uf.UserId == userId && uf.GameId == gameId);
-            
+
             if (game == null)
             {
                 logger.LogWarning("User {UserId} attempted to remove game {GameId} from library, but it was not found.", userId, gameId);
 
                 return false;
             }
-            
+
+            List<UserPlayedGame> playedGames = await dbContext.UserPlayedGames
+                .Where(pg => pg.UserId == userId && pg.GameId == gameId)
+                .ToListAsync();
+
+            List<UserGameToPlayNext> gamesToPlayNext = await dbContext.UserGameToPlayNext
+                .Where(g => g.UserId == userId && g.GameId == gameId)
+                .ToListAsync();
+
+            List<UserGameRating> ratings = await dbContext.UserGameRatings
+                .Where(r => r.UserId == userId && r.GameId == gameId)
+                .ToListAsync();
+
+            dbContext.UserPlayedGames.RemoveRange(playedGames);
+            dbContext.UserGameToPlayNext.RemoveRange(gamesToPlayNext);
+            dbContext.UserGameRatings.RemoveRange(ratings);
             dbContext.UserGameLibrary.Remove(game);
+
             await dbContext.SaveChangesAsync();
 
-            logger.LogInformation("User {UserId} removed game {GameId} from library.", userId, gameId);
+            logger.LogInformation("User {UserId} removed game {GameId} from library, including its associated personal records.", userId, gameId);
 
             return true;
         }
@@ -140,7 +169,14 @@
                     Name = uf.Game.Name,
                     ImageUrl = uf.Game.ImageUrl,
                     GenreName = uf.Game.Genre.Name,
-                    IsFavourite = uf.IsFavourite,
+
+                    AverageRating = dbContext.UserGameRatings
+                    .Where(r => r.GameId == uf.Game.Id)
+                    .Select(r => (decimal?)r.Rating)
+                    .Average(),
+
+                    RatingCount = dbContext.UserGameRatings
+                    .Count(r => r.GameId == uf.Game.Id)
                 })
                 .ToListAsync();
 

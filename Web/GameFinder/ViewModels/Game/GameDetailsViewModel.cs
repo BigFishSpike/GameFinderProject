@@ -13,6 +13,8 @@
 
         public string? Description { get; set; }
 
+        public string GenreName { get; set; } = null!;
+
         public List<Difficulty> Difficulties { get; set; } = new List<Difficulty>();
 
         public List<PlayerOption> PlayerOptions { get; set; } = new List<PlayerOption>();
@@ -30,5 +32,13 @@
         public bool IsInPlayNext { get; set; }
 
         public bool IsPlayed { get; set; }
+
+        public bool IsFavourite { get; set; }
+
+        public int? UserRating { get; set; }
+
+        public decimal? AverageRating { get; set; }
+
+        public int RatingCount { get; set; }
     }
 }

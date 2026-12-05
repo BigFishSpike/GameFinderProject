@@ -1,10 +1,9 @@
 ﻿@model GameListViewModel
 
 <div class="card mb-2 game-hover">
+    <a asp-controller="Game" asp-action="Details" asp-route-id="@Model.Id" class="text-decoration-none text-dark">
 
-  <a asp-controller ="Game" asp-action = "Details" asp-route-id="@Model.Id" class = "text-decoration-none text-dark">
-
-    <div class="card-body">
+        <div class="card-body">
 
             @if (string.IsNullOrWhiteSpace(Model.ImageUrl))
             {
@@ -14,64 +13,29 @@
             {
                 <img src="@Model.ImageUrl" class="game-image" alt="@Model.Name" />
             }
-            
-            <p class="game-genre text-center mb-2"> Genre: @Model.GenreName</p>
 
-            <h5 class="game-genre text-center"> @Model.Name</h5>
+            <h5 class="game-genre text-center"> @Model.Name </h5>
 
+            <div class="text-center mt-2">
+
+                @if (Model.AverageRating.HasValue)
+                {
+                    <p class="mb-0">
+
+                        <i class="bi bi-star-fill text-warning"></i>
+
+                        @Model.AverageRating.Value.ToString("0.#") / 5
+
+                    </p>
+
+                    <small class="rating-text"> (@Model.RatingCount @(Model.RatingCount == 1 ? "rating" : "ratings")) </small>
+                }
+                else
+                {
+                    <p class="rating-text mb-0"> Not rated yet </p>
+                }
+
+            </div>
         </div>
-  </a>
-
-    <div class="text-center mb-3">
-
-        <form asp-controller="UserGameLibrary" asp-action="ToggleFavourite" method="post" class="mb-2">
-
-            @Html.AntiForgeryToken()
-
-            <input type="hidden" name="gameId" value="@Model.Id" />
-            <input type="hidden" name="returnUrl" value="@Url.Action("List", "UserGameLibrary")" />
-
-            @if (Model.IsFavourite)
-            {
-                <button type="submit" class="btn btn-danger btn-sm"> <i class="bi bi-star-fill"></i> Remove from Favourites  </button>
-            }
-            else
-            {
-                <button type="submit" class="btn btn-success btn-sm"> <i class="bi bi-star"></i> Add to Favourites </button>
-            }
-        </form>
-
-        <form asp-controller="UserGameToPlayNext" asp-action="@(Model.IsInPlayNext ? "Remove" : "Add")" method="post" class="text-center mb-3">
-
-            @Html.AntiForgeryToken()
-
-            <input type="hidden" name="gameId" value="@Model.Id" />
-            <input type="hidden" name="returnUrl" value="@Url.Action("List", "UserGameLibrary")" />
-
-            <button type="submit"class="btn @(Model.IsInPlayNext ? "btn-danger" : "btn-primary") btn-sm"> @(Model.IsInPlayNext ? "Remove from Play Next list" : "Add to Play Next list") </button>
-        </form>
-
-        <form asp-controller="UserPlayedGame" asp-action="@(Model.IsPlayed ? "Remove" : "Add")" method="post" class="text-center mb-3">
-
-            @Html.AntiForgeryToken()
-
-            <input type="hidden" name="gameId" value="@Model.Id" />
-            <input type="hidden" name="returnUrl" value="@Url.Action("List", "UserGameLibrary")" />
-
-            <button type="submit" class="btn @(Model.IsPlayed ? "btn-danger" : "btn-success") btn-sm"> @(Model.IsPlayed ? "Remove from Played Games" : "Mark as Played") </button>
-        </form>
-
-        <form asp-controller="UserGameLibrary" asp-action="Remove" method="post">
-
-            @Html.AntiForgeryToken()
-
-            <input type="hidden" name="gameId" value="@Model.Id" />
-
-            <button type="submit" class="btn btn-danger btn-sm"> Remove from Library </button>
-
-        </form>
-
-    </div>
-
+    </a>
 </div>
-

@@ -21,5 +21,9 @@
         public string GenreName { get; set; } = null!;
 
         public bool IsFavourite { get; set; }
+
+        public decimal? AverageRating { get; set; }
+
+        public int RatingCount { get; set; }
     }
 }

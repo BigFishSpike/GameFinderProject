@@ -1,7 +1,6 @@
 ﻿namespace GameFinder.Data.Configuration
 {
     using GameFinder.Data.Models;
-    using GameFinder.Data.Models.Enums;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -148,8 +147,8 @@
             {
                 Id = 16,
                 Name = "For The King",
-                Description = ".",
-                ImageUrl = "https://upload.wikimedia.org/wikipedia/en/1/15/The_Elder_Scrolls_V_Skyrim_cover.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+                Description = "You are the chosen three, sworn to avenge your fallen king, and remove the chaos from this land once and for all. Venture forth, heroes - battle, level up, and even die only to rise again. Do all of it, FOR THE KING!",
+                ImageUrl = "https://store-images.s-microsoft.com/image/apps.16651.67711513064732812.145475d0-7ca9-46cd-80c8-14a5857a18e2.cd24e81c-f3aa-449d-a3ab-7127f9227ba3",
                 ReleaseDate = new DateOnly(2018, 04, 19),
                 GenreId = 1,
             },
