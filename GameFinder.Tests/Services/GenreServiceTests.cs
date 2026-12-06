@@ -29,15 +29,9 @@
             dbContext.Dispose();
         }
 
-        private async Task SeedGenres(params Genre[] genres)
+        private async Task SeedGenresAsync(params Genre[] genres)
         {
             await dbContext.Genres.AddRangeAsync(genres);
-            await dbContext.SaveChangesAsync();
-        }
-
-        private async Task SeedGames(IEnumerable<Game> games)
-        {
-            await dbContext.Games.AddRangeAsync(games);
             await dbContext.SaveChangesAsync();
         }
 
@@ -53,13 +47,13 @@
                 GameTestDataFactory.CreateGenre(2, "FPS")
             };
 
-            await SeedGenres(genres.ToArray());
+            await SeedGenresAsync(genres.ToArray());
 
             // Act
             PagedResultDto<GenreDto> result = await genreService.GenresGetList(1, 10);
 
             // Assert
-            Assert.That(result.Items.Select(g => g.Name), Is.EqualTo(new List<string> { "RPG", "FPS", "Survival", "Cleaning" }));
+            Assert.That(result.Items.Select(g => g.Name).ToList(), Is.EqualTo(new List<string> { "RPG", "FPS", "Survival", "Cleaning" }));
         }
 
         [Test]
@@ -75,13 +69,13 @@
                 GameTestDataFactory.CreateGenre(5, "Roguelike")
             };
 
-            await SeedGenres(genres.ToArray());
+            await SeedGenresAsync(genres.ToArray());
 
             // Act
             PagedResultDto<GenreDto> result = await genreService.GenresGetList(2, 2);
 
             // Assert
-            Assert.That(result.Items.Select(g => g.Name), Is.EqualTo(new List<string> { "Survival", "Cleaning" }));
+            Assert.That(result.Items.Select(g => g.Name).ToList(), Is.EqualTo(new List<string> { "Survival", "Cleaning" }));
 
             Assert.That(result.CurrentPage, Is.EqualTo(2));
             Assert.That(result.PageSize, Is.EqualTo(2));
@@ -100,7 +94,7 @@
                 GameTestDataFactory.CreateGenre(5, "Roguelike")
             };
 
-            await SeedGenres(genres.ToArray());
+            await SeedGenresAsync(genres.ToArray());
 
             // Act
             PagedResultDto<GenreDto> result = await genreService.GenresGetList(1, 2);
@@ -109,6 +103,44 @@
             Assert.That(result.TotalItems, Is.EqualTo(5));
             Assert.That(result.TotalPages, Is.EqualTo(3));
             Assert.That(result.CurrentPage, Is.EqualTo(1));
+            Assert.That(result.PageSize, Is.EqualTo(2));
+        }
+
+        [Test]
+        public async Task GenresGetListShouldReturnEmptyResultWhenNoGenresExist()
+        {
+            // Act
+            PagedResultDto<GenreDto> result = await genreService.GenresGetList(1, 10);
+
+            // Assert
+            Assert.That(result.Items, Is.Empty);
+            Assert.That(result.TotalItems, Is.Zero);
+            Assert.That(result.TotalPages, Is.Zero);
+            Assert.That(result.CurrentPage, Is.EqualTo(1));
+            Assert.That(result.PageSize, Is.EqualTo(10));
+        }
+
+        [Test]
+        public async Task GenresGetListShouldReturnEmptyResultWhenRequestedPageIsOutOfRange()
+        {
+            // Arrange
+            List<Genre> genres = new List<Genre>
+            {
+                GameTestDataFactory.CreateGenre(1, "RPG"),
+                GameTestDataFactory.CreateGenre(2, "FPS"),
+                GameTestDataFactory.CreateGenre(3, "Survival")
+            };
+
+            await SeedGenresAsync(genres.ToArray());
+
+            // Act
+            PagedResultDto<GenreDto> result = await genreService.GenresGetList(5, 2);
+
+            // Assert
+            Assert.That(result.Items, Is.Empty);
+            Assert.That(result.TotalItems, Is.EqualTo(3));
+            Assert.That(result.TotalPages, Is.EqualTo(2));
+            Assert.That(result.CurrentPage, Is.EqualTo(5));
             Assert.That(result.PageSize, Is.EqualTo(2));
         }
 
@@ -127,7 +159,7 @@
 
             genre.Games.Add(game);
 
-            await SeedGenres(genre);
+            await SeedGenresAsync(genre);
 
             // Act
             GenreDetailsDto? result = await genreService.GenreGetDetails(1);
@@ -158,7 +190,7 @@
             genre.Games.Add(game2);
             genre.Games.Add(game3);
 
-            await SeedGenres(genre);
+            await SeedGenresAsync(genre);
 
             // Act
             GenreDetailsDto? result = await genreService.GenreGetDetails(1);
@@ -166,7 +198,7 @@
             // Assert
             Assert.That(result, Is.Not.Null);
 
-            Assert.That(result!.Games.Select(g => g.Name), Is.EqualTo(new[]
+            Assert.That(result!.Games.Select(g => g.Name).ToList(), Is.EqualTo(new[]
             {      
                 "Baldur's Gate 3",
                 "Generic RPG",
@@ -182,6 +214,35 @@
 
             // Assert
             Assert.That(result, Is.Null);
+        }
+
+        [Test]
+        public async Task GenreGetDetailsShouldReturnAverageRatingAndRatingCount()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            Game game = GameTestDataFactory.CreateGame(1, "The Witcher 3", 1);
+
+            genre.Games.Add(game);
+
+            await SeedGenresAsync(genre);
+
+            await dbContext.UserGameRatings.AddRangeAsync(
+                new UserGameRating { UserId = "user-1", GameId = 1, Rating = 5 },
+                new UserGameRating { UserId = "user-2", GameId = 1, Rating = 4 },
+                new UserGameRating { UserId = "user-3", GameId = 1, Rating = 3 }
+            );
+
+            await dbContext.SaveChangesAsync();
+
+            // Act
+            GenreDetailsDto? result = await genreService.GenreGetDetails(1);
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+            Assert.That(result!.Games, Has.Count.EqualTo(1));
+            Assert.That(result.Games[0].AverageRating, Is.EqualTo(4.0m));
+            Assert.That(result.Games[0].RatingCount, Is.EqualTo(3));
         }
 
         [Test]
@@ -217,7 +278,7 @@
             // Arrange
             Genre existingGenre = GameTestDataFactory.CreateGenre(1, "RPG");
 
-            await SeedGenres(existingGenre);
+            await SeedGenresAsync(existingGenre);
 
             GenreAddDto genreDto = new GenreAddDto
             {
@@ -248,7 +309,7 @@
             genre.ImageUrl = "old-image.jpg";
             genre.CreatedByUserId = "test-user-id";
 
-            await SeedGenres(genre);
+            await SeedGenresAsync(genre);
 
             GenreEditDto genreDto = new GenreEditDto
             {
@@ -281,7 +342,7 @@
             genre.Description = "Old description";
             genre.CreatedByUserId = "original-owner";
 
-            await SeedGenres(genre);
+            await SeedGenresAsync(genre);
 
             GenreEditDto genreDto = new GenreEditDto
             {
@@ -313,7 +374,7 @@
             genre.Description = "Original description";
             genre.CreatedByUserId = "original-owner";
 
-            await SeedGenres(genre);
+            await SeedGenresAsync(genre);
 
             GenreEditDto genreDto = new GenreEditDto
             {
@@ -369,7 +430,7 @@
             Genre genre2 = GameTestDataFactory.CreateGenre(2, "FPS");
             genre2.CreatedByUserId = "test-user-id";
 
-            await SeedGenres(genre1, genre2);
+            await SeedGenresAsync(genre1, genre2);
 
             GenreEditDto genreDto = new GenreEditDto
             {
@@ -398,7 +459,7 @@
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
             genre.CreatedByUserId = "test-user-id";
 
-            await SeedGenres(genre);
+            await SeedGenresAsync(genre);
 
             GenreEditDto genreDto = new GenreEditDto
             {
@@ -430,7 +491,7 @@
 
             Genre replacementGenre = GameTestDataFactory.CreateGenre(2, "FPS");
 
-            await SeedGenres(genre, replacementGenre);
+            await SeedGenresAsync(genre, replacementGenre);
 
             // Act
             bool result = await genreService.GenreDelete(1, "test-user-id", 2, false);
@@ -456,7 +517,7 @@
 
             Genre replacementGenre = GameTestDataFactory.CreateGenre(2, "FPS");
 
-            await SeedGenres(genre, replacementGenre);
+            await SeedGenresAsync(genre, replacementGenre);
 
             // Act
             bool result = await genreService.GenreDelete(1, "admin-user", 2, true);
@@ -482,7 +543,7 @@
 
             Genre replacementGenre = GameTestDataFactory.CreateGenre(2, "FPS");
 
-            await SeedGenres(genre, replacementGenre);
+            await SeedGenresAsync(genre, replacementGenre);
 
             // Act
             bool result = await genreService.GenreDelete(1, "another-user", 2, false);
@@ -506,7 +567,7 @@
             // Arrange
             Genre replacementGenre = GameTestDataFactory.CreateGenre(2, "FPS");
 
-            await SeedGenres(replacementGenre);
+            await SeedGenresAsync(replacementGenre);
 
             // Act
             bool result = await genreService.GenreDelete(999, "test-user-id", 2, false);
@@ -526,7 +587,7 @@
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
             genre.CreatedByUserId = "test-user-id";
 
-            await SeedGenres(genre);
+            await SeedGenresAsync(genre);
 
             // Act
             bool result = await genreService.GenreDelete(1, "test-user-id", 1, false);
@@ -547,7 +608,7 @@
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
             genre.CreatedByUserId = "test-user-id";
 
-            await SeedGenres(genre);
+            await SeedGenresAsync(genre);
 
             // Act
             bool result = await genreService.GenreDelete(1, "test-user-id", 999, false);
@@ -580,7 +641,7 @@
             genre.Games.Add(game1);
             genre.Games.Add(game2);
 
-            await SeedGenres(genre, replacementGenre);
+            await SeedGenresAsync(genre, replacementGenre);
 
             // Act
             bool result = await genreService.GenreDelete(1, "test-user-id", 2, false);
@@ -615,7 +676,7 @@
             Genre genre3 = GameTestDataFactory.CreateGenre(2, "FPS");
             genre3.ImageUrl = "fps.jpg";
 
-            await SeedGenres(genre1, genre2, genre3);
+            await SeedGenresAsync(genre1, genre2, genre3);
 
             // Act
             IEnumerable<GenreDto> result = await genreService.GenresGetAll();

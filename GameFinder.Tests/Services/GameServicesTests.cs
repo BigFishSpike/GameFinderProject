@@ -6,6 +6,7 @@
     using GameFinder.Services;
     using GameFinder.Services.DTOs;
     using GameFinder.Tests.Helpers;
+    using Microsoft.AspNetCore.Identity;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Logging.Abstractions;
     using NUnit.Framework;
@@ -29,13 +30,13 @@
             dbContext.Database.EnsureDeleted();
             dbContext.Dispose();
         }
-        private async Task SeedGenres(params Genre[] genres)
+        private async Task SeedGenresAsync(params Genre[] genres)
         {
             await dbContext.Genres.AddRangeAsync(genres);
             await dbContext.SaveChangesAsync();
         }
 
-        private async Task SeedGames(IEnumerable<Game> games)
+        private async Task SeedGamesAsync(IEnumerable<Game> games)
         {
             await dbContext.Games.AddRangeAsync(games);
             await dbContext.SaveChangesAsync();
@@ -76,16 +77,19 @@
         public async Task FindGamesShouldReturnRequestedPageWhenNoFiltersAreApplied()
         {
             // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            await SeedGenresAsync(genre);
+
             List<Game> games = new List<Game>
             {
-                new Game { Id = 1, Name = "Test game one" },
-                new Game { Id = 2, Name = "Test game two" },
-                new Game { Id = 3, Name = "Test game three" },
-                new Game { Id = 4, Name = "Test game four" },
-                new Game { Id = 5, Name = "Test game five" }
+                new Game { Id = 1, Name = "Test game one", GenreId = 1 },
+                new Game { Id = 2, Name = "Test game two", GenreId = 1 },
+                new Game { Id = 3, Name = "Test game three", GenreId = 1 },
+                new Game { Id = 4, Name = "Test game four", GenreId = 1 },
+                new Game { Id = 5, Name = "Test game five", GenreId = 1 }
             };
 
-            await SeedGames(games);
+            await SeedGamesAsync(games);
 
             GameFindDto criteria = new GameFindDto();
 
@@ -106,7 +110,7 @@
             Genre rpg = GameTestDataFactory.CreateGenre(1, "RPG");
             Genre fps = GameTestDataFactory.CreateGenre(2, "FPS");
 
-            await SeedGenres(rpg, fps);
+            await SeedGenresAsync(rpg, fps);
 
             List<Game> games = new List<Game>
             {
@@ -117,7 +121,7 @@
                 new Game { Id = 5, Name = "Test game five", GenreId = 1 }
             };
 
-            await SeedGames(games);
+            await SeedGamesAsync(games);
 
             GameFindDto criteria = new GameFindDto
             {
@@ -138,16 +142,19 @@
         public async Task FindGamesShouldReturnSecondPageWhenRequested()
         {
             // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            await SeedGenresAsync(genre);
+
             List<Game> games = new List<Game>
             {
-                new Game { Id = 1, Name = "Test game one" },
-                new Game { Id = 2, Name = "Test game two" },
-                new Game { Id = 3, Name = "Test game three" },
-                new Game { Id = 4, Name = "Test game four" },
-                new Game { Id = 5, Name = "Test game five" }
+                GameTestDataFactory.CreateGame(1, "Test game one"),
+                GameTestDataFactory.CreateGame(2, "Test game two"),
+                GameTestDataFactory.CreateGame(3, "Test game three"),
+                GameTestDataFactory.CreateGame(4, "Test game four"),
+                GameTestDataFactory.CreateGame(5, "Test game five")
             };
 
-            await SeedGames(games);
+            await SeedGamesAsync(games);
 
             GameFindDto criteria = new GameFindDto();
 
@@ -160,7 +167,7 @@
             Assert.That(result.TotalItems, Is.EqualTo(5));
             Assert.That(result.TotalPages, Is.EqualTo(3));
 
-            Assert.That(result.Items.Select(g => g.Name),Is.EqualTo(new List<string>
+            Assert.That(result.Items.Select(g => g.Name).ToList(), Is.EqualTo(new List<string>
             {
                 "Test game one",
                 "Test game three"
@@ -171,12 +178,16 @@
         public async Task FindGamesShouldReturnOnlyMatchingDifficulty()
         {
             // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            await SeedGenresAsync(genre);
+
             List<Game> games = new List<Game>
             {
                 new Game
                 {
                     Id = 1,
                     Name = "Easy game",
+                    GenreId = 1,
                     Difficulties = new List<GameDifficulty>
                     {
                         new GameDifficulty { Difficulty = Difficulty.Easy }
@@ -186,6 +197,7 @@
                 {
                     Id = 2,
                     Name = "Hard game",
+                    GenreId = 1,
                     Difficulties = new List<GameDifficulty>
                     {
                         new GameDifficulty { Difficulty = Difficulty.Hard }
@@ -195,6 +207,7 @@
                 {
                     Id = 3,
                     Name = "Various difficulty game",
+                    GenreId = 1,
                     Difficulties = new List<GameDifficulty>
                     {
                         new GameDifficulty { Difficulty = Difficulty.Easy },
@@ -203,7 +216,7 @@
                 }
             };
 
-            await SeedGames(games);
+            await SeedGamesAsync(games);
 
             GameFindDto criteria = new GameFindDto
             {
@@ -211,15 +224,14 @@
             };
 
             // Act
-            PagedResultDto<GameDto> result =
-                await gameService.FindGames(criteria, 1, 10);
+            PagedResultDto<GameDto> result = await gameService.FindGames(criteria, 1, 10);
 
             // Assert
             Assert.That(result.TotalItems, Is.EqualTo(2));
-            Assert.That(result.Items.Select(g => g.Name),
+            Assert.That(result.Items.Select(g => g.Name).ToList(),
                 Is.EqualTo(new List<string>
                 {
-                    "Easy game", 
+                    "Easy game",
                     "Various difficulty game"
                 }));
         }
@@ -228,12 +240,16 @@
         public async Task FindGamesShouldReturnOnlyMatchingPlayerOption()
         {
             // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            await SeedGenresAsync(genre);
+
             List<Game> games = new List<Game>
             {
                 new Game
                 {
                     Id = 1,
                     Name = "Singleplayer Game",
+                    GenreId = 1,
                     PlayerOptions = new List<GamePlayerOption>
                     {
                         new GamePlayerOption
@@ -246,6 +262,7 @@
                 {
                     Id = 2,
                     Name = "CoOp Game",
+                    GenreId = 1,
                     PlayerOptions = new List<GamePlayerOption>
                     {
                         new GamePlayerOption
@@ -258,6 +275,7 @@
                 {
                     Id = 3,
                     Name = "Various options game",
+                    GenreId = 1,
                     PlayerOptions = new List<GamePlayerOption>
                     {
                         new GamePlayerOption
@@ -272,7 +290,7 @@
                 }
             };
 
-            await SeedGames(games);
+            await SeedGamesAsync(games);
 
             GameFindDto criteria = new GameFindDto
             {
@@ -285,7 +303,7 @@
             // Assert
             Assert.That(result.TotalItems, Is.EqualTo(2));
 
-            Assert.That(result.Items.Select(g => g.Name), Is.EqualTo(new List<string>
+            Assert.That(result.Items.Select(g => g.Name).ToList(),Is.EqualTo(new List<string>
             {
                 "Singleplayer Game",
                 "Various options game"
@@ -296,12 +314,16 @@
         public async Task FindGamesShouldReturnOnlyMatchingMode()
         {
             // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            await SeedGenresAsync(genre);
+
             List<Game> games = new List<Game>
             {
                 new Game
                 {
                     Id = 1,
                     Name = "PvE Game",
+                    GenreId = 1,
                     Modes = new List<GameMode>
                     {
                         new GameMode { Mode = Mode.PvE }
@@ -311,6 +333,7 @@
                 {
                     Id = 2,
                     Name = "PvP Game",
+                    GenreId = 1,
                     Modes = new List<GameMode>
                     {
                         new GameMode { Mode = Mode.PvP }
@@ -320,6 +343,7 @@
                 {
                     Id = 3,
                     Name = "Various modes game",
+                    GenreId = 1,
                     Modes = new List<GameMode>
                     {
                         new GameMode { Mode = Mode.PvE },
@@ -328,7 +352,7 @@
                 }
             };
 
-            await SeedGames(games);
+            await SeedGamesAsync(games);
 
             GameFindDto criteria = new GameFindDto
             {
@@ -341,12 +365,145 @@
             // Assert
             Assert.That(result.TotalItems, Is.EqualTo(2));
 
-            Assert.That(result.Items.Select(g => g.Name),
-                Is.EqualTo(new List<string>
+            Assert.That(result.Items.Select(g => g.Name).ToList(),Is.EqualTo(new List<string>            
+            {
+                "PvE Game",
+                "Various modes game"
+            }));
+        }
+
+        [Test]
+        public async Task FindGamesShouldApplyMultipleFiltersTogether()
+        {
+            // Arrange
+            Genre rpg = GameTestDataFactory.CreateGenre(1, "RPG");
+            Genre fps = GameTestDataFactory.CreateGenre(2, "FPS");
+
+            await SeedGenresAsync(rpg, fps);
+
+            List<Game> games = new List<Game>
+            {
+                new Game
                 {
-                    "PvE Game",
-                    "Various modes game"
-                }));
+                    Id = 1,
+                    Name = "Matching game",
+                    GenreId = 1,
+                    Difficulties = new List<GameDifficulty>
+                    {
+                        new GameDifficulty { Difficulty = Difficulty.Hard }
+                    },
+                    PlayerOptions = new List<GamePlayerOption>
+                    {
+                        new GamePlayerOption { PlayerOption = PlayerOption.Singleplayer }
+                    },
+                    Modes = new List<GameMode>
+                    {
+                        new GameMode { Mode = Mode.PvE }
+                    }
+                },
+                new Game
+                {
+                    Id = 2,
+                    Name = "Wrong genre",
+                    GenreId = 2,
+                    Difficulties = new List<GameDifficulty>
+                    {
+                        new GameDifficulty { Difficulty = Difficulty.Hard }
+                    },
+                    PlayerOptions = new List<GamePlayerOption>
+                    {
+                        new GamePlayerOption { PlayerOption = PlayerOption.Singleplayer }
+                    },
+                    Modes = new List<GameMode>
+                    {
+                        new GameMode { Mode = Mode.PvE }
+                    }
+                },
+                new Game
+                {
+                    Id = 3,
+                    Name = "Wrong difficulty",
+                    GenreId = 1,
+                    Difficulties = new List<GameDifficulty>
+                    {
+                        new GameDifficulty { Difficulty = Difficulty.Easy }
+                    },
+                    PlayerOptions = new List<GamePlayerOption>
+                    {
+                        new GamePlayerOption { PlayerOption = PlayerOption.Singleplayer }
+                    },
+                    Modes = new List<GameMode>
+                    {
+                        new GameMode { Mode = Mode.PvE }
+                    }
+                }
+            };
+
+            await SeedGamesAsync(games);
+
+            GameFindDto criteria = new GameFindDto
+            {
+                Genre = "RPG",
+                Difficulty = Difficulty.Hard,
+                PlayerOptions = PlayerOption.Singleplayer,
+                Mode = Mode.PvE
+            };
+
+            // Act
+            PagedResultDto<GameDto> result = await gameService.FindGames(criteria, 1, 10);
+
+            // Assert
+            Assert.That(result.TotalItems, Is.EqualTo(1));
+            Assert.That(result.Items.Single().Name, Is.EqualTo("Matching game"));
+        }
+
+        [Test]
+        public async Task FindGamesShouldReturnAverageRatingAndRatingCount()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            await SeedGenresAsync(genre);
+
+            Game game = GameTestDataFactory.CreateGame(1, "Test game", 1);
+            await SeedGamesAsync(new List<Game> { game });
+
+            List<IdentityUser> users = new List<IdentityUser>
+            {
+                new IdentityUser { Id = "user1", UserName = "user1@test.com" },
+                new IdentityUser { Id = "user2", UserName = "user2@test.com" },
+                new IdentityUser { Id = "user3", UserName = "user3@test.com" }
+            };
+            await dbContext.Users.AddRangeAsync(users);
+
+            List<UserGameLibrary> libraryEntries = new List<UserGameLibrary>
+            {
+                GameTestDataFactory.CreateUserGameLibrary("user1", 1),
+                GameTestDataFactory.CreateUserGameLibrary("user2", 1),
+                GameTestDataFactory.CreateUserGameLibrary("user3", 1)
+            };
+
+            await dbContext.UserGameLibrary.AddRangeAsync(libraryEntries);
+
+            List<UserGameRating> ratings = new List<UserGameRating>
+            {
+                new UserGameRating { UserId = "user1", GameId = 1, Rating = 5 },
+                new UserGameRating { UserId = "user2", GameId = 1, Rating = 4 },
+                new UserGameRating { UserId = "user3", GameId = 1, Rating = 3 }
+            };
+
+            await dbContext.UserGameRatings.AddRangeAsync(ratings);
+            await dbContext.SaveChangesAsync();
+
+            GameFindDto criteria = new GameFindDto();
+
+            // Act
+            PagedResultDto<GameDto> result = await gameService.FindGames(criteria, 1, 10);
+
+            // Assert
+            Assert.That(result.Items.Count(), Is.EqualTo(1));
+            Assert.That(result.Items.Single().Name, Is.EqualTo("Test game"));
+            Assert.That(result.Items.Single().AverageRating, Is.EqualTo(4.0m));
+            Assert.That(result.Items.Single().RatingCount, Is.EqualTo(3));
         }
 
         [Test]
@@ -356,7 +513,7 @@
             Genre rpg = GameTestDataFactory.CreateGenre(1, "RPG");
             Genre fps = GameTestDataFactory.CreateGenre(2, "FPS");
 
-            await SeedGenres(rpg, fps);
+            await SeedGenresAsync(rpg, fps);
 
             List<Game> games = new List<Game>
             {
@@ -365,27 +522,27 @@
                 new Game { Id = 3, Name = "Game 2", GenreId = 1, ImageUrl = "image3.jpg" }
             };
 
-            await SeedGames(games);
+            await SeedGamesAsync(games);
 
             // Act
             PagedResultDto<GameDto> result = await gameService.GetGamesList(1, 10);
 
             // Assert
-            Assert.That(result.Items.Select(g => g.Name), Is.EqualTo(new List<string>
+            Assert.That(result.Items.Select(g => g.Name).ToList(), Is.EqualTo(new List<string>
             {
                 "Game 3",
                 "Game 2",
                 "Game 1"
             }));
 
-            Assert.That(result.Items.Select(g => g.GenreName),Is.EqualTo(new List<string>
+            Assert.That(result.Items.Select(g => g.GenreName).ToList(), Is.EqualTo(new List<string>
             {
                 "RPG",
                 "RPG",
                 "FPS"
             }));
 
-            Assert.That(result.Items.Select(g => g.ImageUrl),Is.EqualTo(new List<string>
+            Assert.That(result.Items.Select(g => g.ImageUrl).ToList(), Is.EqualTo(new List<string>
             {
                 "image1.jpg",
                 "image3.jpg",
@@ -399,13 +556,52 @@
         }
 
         [Test]
+        public async Task GetGamesListShouldReturnEmptyResultWhenNoGamesExist()
+        {
+            // Act
+            PagedResultDto<GameDto> result = await gameService.GetGamesList(1, 10);
+
+            // Assert
+            Assert.That(result.Items, Is.Empty);
+            Assert.That(result.TotalItems, Is.Zero);
+            Assert.That(result.TotalPages, Is.Zero);
+            Assert.That(result.CurrentPage, Is.EqualTo(1));
+        }
+
+        [Test]
+        public async Task GetGamesListShouldReturnEmptyResultWhenRequestedPageIsOutOfRange()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            await SeedGenresAsync(genre);
+
+            List<Game> games = new List<Game>
+            {
+                GameTestDataFactory.CreateGame(1, "Game one"),
+                GameTestDataFactory.CreateGame(2, "Game two"),
+                GameTestDataFactory.CreateGame(3, "Game three")
+            };
+
+            await SeedGamesAsync(games);
+
+            // Act
+            PagedResultDto<GameDto> result = await gameService.GetGamesList(5, 2);
+
+            // Assert
+            Assert.That(result.Items, Is.Empty);
+            Assert.That(result.TotalItems, Is.EqualTo(3));
+            Assert.That(result.TotalPages, Is.EqualTo(2));
+            Assert.That(result.CurrentPage, Is.EqualTo(5));
+        }
+
+        [Test]
         public async Task GetGamesListShouldReturnRequestedPage()
         {
             // Arrange
 
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
 
-            await SeedGenres(genre);
+            await SeedGenresAsync(genre);
 
             List<Game> games = new List<Game>
             {
@@ -416,13 +612,13 @@
                 new Game { Id = 5, Name = "Game five", GenreId = 1 }
             };
 
-            await SeedGames(games);
+            await SeedGamesAsync(games);
 
             // Act
             PagedResultDto<GameDto> result = await gameService.GetGamesList(2, 2);
 
             // Assert
-            Assert.That(result.Items.Select(g => g.Name), Is.EqualTo(new List<string>
+            Assert.That(result.Items.Select(g => g.Name).ToList(), Is.EqualTo(new List<string>
             {
                 "Game three",
                 "Game four"
@@ -435,12 +631,59 @@
         }
 
         [Test]
+        public async Task GetGamesListShouldReturnAverageRatingAndRatingCount()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            await SeedGenresAsync(genre);
+
+            Game game = GameTestDataFactory.CreateGame(1, "Test game", 1);
+            await SeedGamesAsync(new List<Game> { game });
+
+            List<IdentityUser> users = new List<IdentityUser>
+            {
+                new IdentityUser { Id = "user1", UserName = "user1@test.com" },
+                new IdentityUser { Id = "user2", UserName = "user2@test.com" },
+                new IdentityUser { Id = "user3", UserName = "user3@test.com" }
+            };
+
+            await dbContext.Users.AddRangeAsync(users);
+
+            List<UserGameLibrary> libraryEntries = new List<UserGameLibrary>
+            {
+                GameTestDataFactory.CreateUserGameLibrary("user1", 1),
+                GameTestDataFactory.CreateUserGameLibrary("user2", 1),
+                GameTestDataFactory.CreateUserGameLibrary("user3", 1)
+            };
+
+            await dbContext.UserGameLibrary.AddRangeAsync(libraryEntries);
+
+            List<UserGameRating> ratings = new List<UserGameRating>
+            {
+                new UserGameRating { UserId = "user1", GameId = 1, Rating = 5 },
+                new UserGameRating { UserId = "user2", GameId = 1, Rating = 4 },
+                new UserGameRating { UserId = "user3", GameId = 1, Rating = 3 }
+            };
+
+            await dbContext.UserGameRatings.AddRangeAsync(ratings);
+            await dbContext.SaveChangesAsync();
+
+            // Act
+            PagedResultDto<GameDto> result = await gameService.GetGamesList(1, 10);
+
+            // Assert
+            Assert.That(result.Items.Count(), Is.EqualTo(1));
+            Assert.That(result.Items.Single().AverageRating, Is.EqualTo(4.0m));
+            Assert.That(result.Items.Single().RatingCount, Is.EqualTo(3));
+        }
+
+        [Test]
         public async Task GetGameDetailsShouldReturnCompleteGameDetails()
         {
             // Arrange
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
 
-            await SeedGenres(genre);
+            await SeedGenresAsync(genre);
 
             Game game = new Game
             {
@@ -473,6 +716,33 @@
 
             await dbContext.Games.AddAsync(game);
             await dbContext.SaveChangesAsync();
+            List<IdentityUser> users = new List<IdentityUser>
+            {
+                new IdentityUser { Id = "user1", UserName = "user1@test.com" },
+                new IdentityUser { Id = "user2", UserName = "user2@test.com" },
+                new IdentityUser { Id = "user3", UserName = "user3@test.com" }
+            };
+
+            await dbContext.Users.AddRangeAsync(users);
+
+            List<UserGameLibrary> libraryEntries = new List<UserGameLibrary>
+            {
+                GameTestDataFactory.CreateUserGameLibrary("user1", 1),
+                GameTestDataFactory.CreateUserGameLibrary("user2", 1),
+                GameTestDataFactory.CreateUserGameLibrary("user3", 1)
+            };
+
+            await dbContext.UserGameLibrary.AddRangeAsync(libraryEntries);
+
+            List<UserGameRating> ratings = new List<UserGameRating>
+            {
+                new UserGameRating { UserId = "user1", GameId = 1, Rating = 5 },
+                new UserGameRating { UserId = "user2", GameId = 1, Rating = 4 },
+                new UserGameRating { UserId = "user3", GameId = 1, Rating = 3 }
+            };
+
+            await dbContext.UserGameRatings.AddRangeAsync(ratings);
+            await dbContext.SaveChangesAsync();
 
             // Act
             GameDetailsDto? result = await gameService.GetGameDetails(1);
@@ -487,6 +757,8 @@
             Assert.That(result.CreatedByUserId, Is.EqualTo("test-user-id"));
             Assert.That(result.ImageUrl, Is.EqualTo("test-image.jpg"));
             Assert.That(result.ReleaseDate, Is.EqualTo(new DateOnly(2024, 5, 15)));
+            Assert.That(result.AverageRating, Is.EqualTo(4.0m));
+            Assert.That(result.RatingCount, Is.EqualTo(3));
 
             Assert.That(result.Difficulties, Is.EquivalentTo(new List<Difficulty>
             {
@@ -508,6 +780,25 @@
         }
 
         [Test]
+        public async Task GetGameDetailsShouldReturnNullAverageRatingWhenGameHasNoRatings()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            await SeedGenresAsync(genre);
+
+            Game game = GameTestDataFactory.CreateGame(1, "Unrated game");
+            await SeedGamesAsync(new[] { game });
+
+            // Act
+            GameDetailsDto? result = await gameService.GetGameDetails(1);
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+            Assert.That(result!.AverageRating, Is.Null);
+            Assert.That(result.RatingCount, Is.Zero);
+        }
+
+        [Test]
         public async Task GetGameDetailsShouldReturnNullWhenGameDoesNotExist()
         {
             // Act
@@ -523,7 +814,7 @@
             // Arrange
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
 
-            await SeedGenres(genre);
+            await SeedGenresAsync(genre);
 
             GameAddDto gameDto = new GameAddDto
             {
@@ -649,18 +940,56 @@
         }
 
         [Test]
+        public async Task AddGameShouldCreateGameWithoutOptionalSelections()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            await SeedGenresAsync(genre);
+
+            GameAddDto gameDto = new GameAddDto
+            {
+                Name = "Minimal game",
+                Description = "A game without optional selections",
+                GenreId = 1,
+                CreatedByUser = "test-user-id",
+                Difficulties = new List<Difficulty>(),
+                PlayerOptions = new List<PlayerOption>(),
+                Modes = new List<Mode>()
+            };
+
+            // Act
+            int result = await gameService.AddGame(gameDto);
+
+            // Assert
+            Assert.That(result, Is.GreaterThan(0));
+
+            Game? addedGame = await dbContext.Games
+                .Include(g => g.Difficulties)
+                .Include(g => g.PlayerOptions)
+                .Include(g => g.Modes)
+                .SingleOrDefaultAsync(g => g.Id == result);
+
+            Assert.That(addedGame, Is.Not.Null);
+            Assert.That(addedGame!.Difficulties, Is.Empty);
+            Assert.That(addedGame.PlayerOptions, Is.Empty);
+            Assert.That(addedGame.Modes, Is.Empty);
+        }
+
+        [Test]
         public async Task UpdateGameShouldUpdateGameWhenUserIsOwner()
         {
             // Arrange
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            Genre newGenre = GameTestDataFactory.CreateGenre(2, "FPS");
 
-            await dbContext.Genres.AddAsync(genre);
+            await dbContext.Genres.AddRangeAsync(genre, newGenre);
+            await dbContext.SaveChangesAsync();
 
             Game game = GameTestDataFactory.CreateGame(1, "Original game", genre.Id, "test-user-id");
 
-            await SeedGames(new[] { game });
+            await SeedGamesAsync(new[] { game });
 
-            GameUpdateDto gameDto = CreateGameUpdateDto(name: "Owner updated game");
+            GameUpdateDto gameDto = CreateGameUpdateDto(name: "Owner updated game",genreId: 2);
 
             // Act
             bool result = await gameService.UpdateGame(gameDto, "test-user-id", false);
@@ -680,6 +1009,7 @@
             Assert.That(updatedGame.Description, Is.EqualTo("Updated description"));
             Assert.That(updatedGame.ImageUrl, Is.EqualTo("new-image.jpg"));
             Assert.That(updatedGame.ReleaseDate, Is.EqualTo(new DateOnly(2024, 5, 15)));
+            Assert.That(updatedGame.GenreId, Is.EqualTo(2));
 
             Assert.That(updatedGame.Difficulties.Select(d => d.Difficulty), Is.EquivalentTo(new List<Difficulty>
             {
@@ -700,18 +1030,17 @@
             }));
         }
 
-
         [Test]
         public async Task UpdateGameShouldUpdateGameWhenUserIsAdmin()
         {
             // Arrange
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
 
-            await SeedGenres(genre);
+            await SeedGenresAsync(genre);
 
             Game game = GameTestDataFactory.CreateGame(1, "Original game", genre.Id, "original-owner");
 
-            await SeedGames(new[] { game });
+            await SeedGamesAsync(new[] { game });
 
             GameUpdateDto gameDto = new GameUpdateDto
             {
@@ -744,11 +1073,11 @@
             // Arrange
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
 
-            await SeedGenres(genre);
+            await SeedGenresAsync(genre);
 
             Game game = GameTestDataFactory.CreateGame(1, "Original game", genre.Id, "original-owner");
 
-            await SeedGames(new[] { game });
+            await SeedGamesAsync(new[] { game });
 
             GameUpdateDto gameDto = new GameUpdateDto
             {
@@ -772,7 +1101,6 @@
             Assert.That(unchangedGame!.Name, Is.EqualTo("Original game"));
         }
 
-
         [Test]
         public async Task UpdateGameShouldReturnFalseWhenGameDoesNotExist()
         {
@@ -786,18 +1114,17 @@
             Assert.That(result, Is.False);
         }
 
-
         [Test]
         public async Task UpdateGameShouldRemoveDuplicateSelections()
         {
             // Arrange
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
 
-            await SeedGenres(genre);
+            await SeedGenresAsync(genre);
 
             Game game = GameTestDataFactory.CreateGame(1, "Original game", genre.Id, "test-user-id");
 
-            await SeedGames(new[] { game });
+            await SeedGamesAsync(new[] { game });
 
             GameUpdateDto gameDto = new GameUpdateDto
             {
@@ -846,14 +1173,76 @@
             Assert.That(updatedGame.Modes.Count, Is.EqualTo(2));
         }
 
+        [Test]
+        public async Task UpdateGameShouldClearExistingSelectionsWhenNoSelectionsAreProvided()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            await SeedGenresAsync(genre);
+
+            Game game = new Game
+            {
+                Id = 1,
+                Name = "Original game",
+                GenreId = 1,
+                CreatedByUserId = "test-user-id",
+
+                Difficulties = new List<GameDifficulty>
+                {
+                    new GameDifficulty { Difficulty = Difficulty.Easy },
+                    new GameDifficulty { Difficulty = Difficulty.Hard }
+                },
+
+                PlayerOptions = new List<GamePlayerOption>
+                {
+                    new GamePlayerOption { PlayerOption = PlayerOption.Singleplayer },
+                    new GamePlayerOption { PlayerOption = PlayerOption.OnlineCoOp }
+                },
+
+                Modes = new List<GameMode>
+                {
+                    new GameMode { Mode = Mode.PvE },
+                    new GameMode { Mode = Mode.PvP }
+                }
+            };
+
+            await SeedGamesAsync(new[] { game });
+
+            GameUpdateDto gameDto = new GameUpdateDto
+            {
+                Id = 1,
+                Name = "Updated game",
+                GenreId = 1,
+                Difficulties = new List<Difficulty>(),
+                PlayerOptions = new List<PlayerOption>(),
+                Modes = new List<Mode>()
+            };
+
+            // Act
+            bool result = await gameService.UpdateGame(gameDto, "test-user-id", false);
+
+            // Assert
+            Assert.That(result, Is.True);
+
+            Game? updatedGame = await dbContext.Games
+                .Include(g => g.Difficulties)
+                .Include(g => g.PlayerOptions)
+                .Include(g => g.Modes)
+                .SingleOrDefaultAsync(g => g.Id == 1);
+
+            Assert.That(updatedGame, Is.Not.Null);
+            Assert.That(updatedGame!.Difficulties, Is.Empty);
+            Assert.That(updatedGame.PlayerOptions, Is.Empty);
+            Assert.That(updatedGame.Modes, Is.Empty);
+        }
 
         [Test]
         public async Task DeleteGameShouldDeleteGameWhenUserIsOwner()
         {
             // Arrange
-            Game game = GameTestDataFactory.CreateGame(1, "Game to delete", 0, "test-user-id");
+            Game game = GameTestDataFactory.CreateGame(1, "Game to delete", createdByUserId: "test-user-id");
 
-            await SeedGames(new[] { game });
+            await SeedGamesAsync(new[] { game });
 
             // Act
             bool result = await gameService.DeleteGame(1, "test-user-id", false);
@@ -870,9 +1259,9 @@
         public async Task DeleteGameShouldDeleteGameWhenUserIsAdmin()
         {
             // Arrange
-            Game game = GameTestDataFactory.CreateGame(1, "Game to delete", 0, "original-owner");
+            Game game = GameTestDataFactory.CreateGame(1, "Game to delete", createdByUserId: "test-user-id");
 
-            await SeedGames(new[] { game });
+            await SeedGamesAsync(new[] { game });
 
             // Act
             bool result = await gameService.DeleteGame(1, "admin-user", true);
@@ -889,9 +1278,9 @@
         public async Task DeleteGameShouldReturnFalseWhenUserIsNotOwnerOrAdmin()
         {
             // Arrange
-            Game game = GameTestDataFactory.CreateGame(1, "Game to delete", 0, "original-owner");
+            Game game = GameTestDataFactory.CreateGame(1, "Game to delete", createdByUserId: "test-user-id");
 
-            await SeedGames(new[] { game });
+            await SeedGamesAsync(new[] { game });
 
             // Act
             bool result = await gameService.DeleteGame(1, "another-user", false);
@@ -916,6 +1305,53 @@
             int gamesCount = await dbContext.Games.CountAsync();
 
             Assert.That(gamesCount, Is.Zero);
+        }
+
+        [Test]
+        public async Task DeleteGameShouldDeleteAssociatedRecords()
+        {
+            // Arrange
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            await SeedGenresAsync(genre);
+
+            Game game = new Game
+            {
+                Id = 1,
+                Name = "Game to delete",
+                GenreId = 1,
+                CreatedByUserId = "test-user-id",
+
+                Difficulties = new List<GameDifficulty>
+        {
+            new GameDifficulty { Difficulty = Difficulty.Easy },
+            new GameDifficulty { Difficulty = Difficulty.Hard }
+        },
+
+                PlayerOptions = new List<GamePlayerOption>
+        {
+            new GamePlayerOption { PlayerOption = PlayerOption.Singleplayer },
+            new GamePlayerOption { PlayerOption = PlayerOption.OnlineCoOp }
+        },
+
+                Modes = new List<GameMode>
+        {
+            new GameMode { Mode = Mode.PvE },
+            new GameMode { Mode = Mode.PvP }
+        }
+            };
+
+            await SeedGamesAsync(new[] { game });
+
+            // Act
+            bool result = await gameService.DeleteGame(1, "test-user-id", false);
+
+            // Assert
+            Assert.That(result, Is.True);
+
+            Assert.That(await dbContext.Games.CountAsync(), Is.Zero);
+            Assert.That(await dbContext.Set<GameDifficulty>().CountAsync(), Is.Zero);
+            Assert.That(await dbContext.Set<GamePlayerOption>().CountAsync(), Is.Zero);
+            Assert.That(await dbContext.Set<GameMode>().CountAsync(), Is.Zero);
         }
     }
 }

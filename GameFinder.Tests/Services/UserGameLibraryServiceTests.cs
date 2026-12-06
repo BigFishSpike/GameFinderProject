@@ -30,25 +30,25 @@
             dbContext.Dispose();
         }
 
-        private async Task SeedUser(IdentityUser user)
+        private async Task SeedUserAsync(IdentityUser user)
         {
             await dbContext.Users.AddAsync(user);
             await dbContext.SaveChangesAsync();
         }
 
-        private async Task SeedGenre(Genre genre)
+        private async Task SeedGenreAsync(Genre genre)
         {
             await dbContext.Genres.AddAsync(genre);
             await dbContext.SaveChangesAsync();
         }
 
-        private async Task SeedGame(Game game)
+        private async Task SeedGameAsync(Game game)
         {
             await dbContext.Games.AddAsync(game);
             await dbContext.SaveChangesAsync();
         }
 
-        private async Task SeedGameLibrary(UserGameLibrary libraryEntry)
+        private async Task SeedGameLibraryAsync(UserGameLibrary libraryEntry)
         {
             await dbContext.UserGameLibrary.AddAsync(libraryEntry);
             await dbContext.SaveChangesAsync();
@@ -70,11 +70,11 @@
                 UserName = "anotheruser"
             };
 
-            await SeedUser(user);
-            await SeedUser(anotherUser);
+            await SeedUserAsync(user);
+            await SeedUserAsync(anotherUser);
 
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
-            await SeedGenre(genre);
+            await SeedGenreAsync(genre);
 
             Game gameA = GameTestDataFactory.CreateGame(1, "Witcher 3", genre.Id);
             gameA.Genre = genre;
@@ -82,24 +82,24 @@
             Game gameB = GameTestDataFactory.CreateGame(2, "Baldur's Gate 3", genre.Id);
             gameB.Genre = genre;
 
-            await SeedGame(gameA);
-            await SeedGame(gameB);
+            await SeedGameAsync(gameA);
+            await SeedGameAsync(gameB);
 
-            await SeedGameLibrary(new UserGameLibrary
+            await SeedGameLibraryAsync(new UserGameLibrary
             {
                 UserId = user.Id,
                 GameId = gameA.Id,
                 Game = gameA
             });
 
-            await SeedGameLibrary(new UserGameLibrary
+            await SeedGameLibraryAsync(new UserGameLibrary
             {
                 UserId = user.Id,
                 GameId = gameB.Id,
                 Game = gameB
             });
 
-            await SeedGameLibrary(new UserGameLibrary
+            await SeedGameLibraryAsync(new UserGameLibrary
             {
                 UserId = anotherUser.Id,
                 GameId = gameA.Id,
@@ -110,10 +110,66 @@
             IEnumerable<GameDto> result = await userGameLibraryService.GetUserLibraryAsync(user.Id);
 
             // Assert
-            Assert.That(result.Select(g => g.Name), Is.EqualTo(new List<string> { "Baldur's Gate 3", "Witcher 3" }));
+            Assert.That(result.Select(g => g.Name).ToList(), Is.EqualTo(new List<string> { "Baldur's Gate 3", "Witcher 3" }));
 
             Assert.That(result.All(g => g.GenreName == "RPG"), Is.True);
             Assert.That(result.Count(), Is.EqualTo(2));
+        }
+
+        [Test]
+        public async Task GetUserLibraryAsyncShouldReturnAverageRatingAndRatingCount()
+        {
+            // Arrange
+            IdentityUser user = new IdentityUser 
+            {
+                Id = "user-1",
+                UserName = "testuser" 
+            };
+
+            IdentityUser anotherUser = new IdentityUser
+            {
+                Id = "user-2",
+                UserName = "anotheruser"
+            };
+
+            IdentityUser thirdUser = new IdentityUser
+            {
+                Id = "user-3",
+                UserName = "thirduser"
+            };
+
+            await SeedUserAsync(user);
+            await SeedUserAsync(anotherUser);
+            await SeedUserAsync(thirdUser);
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            await SeedGenreAsync(genre);
+
+            Game game = GameTestDataFactory.CreateGame(1, "Witcher 3", genre.Id);
+            game.Genre = genre;
+            await SeedGameAsync(game);
+
+            await SeedGameLibraryAsync(new UserGameLibrary
+            {
+                UserId = user.Id,
+                GameId = game.Id,
+                Game = game
+            });
+
+            await dbContext.UserGameRatings.AddRangeAsync(
+                new UserGameRating { UserId = "user-1", GameId = game.Id, Game = game, Rating = 5 },
+                new UserGameRating { UserId = "user-2", GameId = game.Id, Game = game, Rating = 4 },
+                new UserGameRating { UserId = "user-3", GameId = game.Id, Game = game, Rating = 3 });
+
+            await dbContext.SaveChangesAsync();
+
+            // Act
+            IEnumerable<GameDto> result = await userGameLibraryService.GetUserLibraryAsync(user.Id);
+
+            // Assert
+            GameDto gameDto = result.Single();
+
+            Assert.That(gameDto.AverageRating, Is.EqualTo(4.0m));
+            Assert.That(gameDto.RatingCount, Is.EqualTo(3));
         }
 
         [Test]
@@ -126,7 +182,7 @@
                 UserName = "testuser"
             };
 
-            await SeedUser(user);
+            await SeedUserAsync(user);
 
             // Act
             IEnumerable<GameDto> result = await userGameLibraryService.GetUserLibraryAsync(user.Id);
@@ -145,14 +201,14 @@
                 UserName = "testuser"
             };
 
-            await SeedUser(user);
+            await SeedUserAsync(user);
 
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
-            await SeedGenre(genre);
+            await SeedGenreAsync(genre);
 
             Game game = GameTestDataFactory.CreateGame(1, "Witcher 3", genre.Id);
             game.Genre = genre;
-            await SeedGame(game);
+            await SeedGameAsync(game);
 
             // Act
             bool result = await userGameLibraryService.AddGameToLibraryAsync(user.Id, game.Id);
@@ -168,7 +224,7 @@
         }
 
         [Test]
-        public async Task AddGameToLibraryAsyncShouldReturnFalseWhenGameAlreadyExists()
+        public async Task AddGameToLibraryAsyncShouldReturnFalseWhenGameIsAlreadyInUsersLibrary()
         {
             // Arrange
             IdentityUser user = new IdentityUser
@@ -177,16 +233,16 @@
                 UserName = "testuser"
             };
 
-            await SeedUser(user);
+            await SeedUserAsync(user);
 
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
-            await SeedGenre(genre);
+            await SeedGenreAsync(genre);
 
             Game game = GameTestDataFactory.CreateGame(1, "Witcher 3", genre.Id);
             game.Genre = genre;
-            await SeedGame(game);
+            await SeedGameAsync(game);
 
-            await SeedGameLibrary(new UserGameLibrary
+            await SeedGameLibraryAsync(new UserGameLibrary
             {
                 UserId = user.Id,
                 GameId = game.Id,
@@ -206,11 +262,11 @@
         {
             // Arrange
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
-            await SeedGenre(genre);
+            await SeedGenreAsync(genre);
 
             Game game = GameTestDataFactory.CreateGame(1, "Witcher 3", genre.Id);
             game.Genre = genre;
-            await SeedGame(game);
+            await SeedGameAsync(game);
 
             // Act
             bool result = await userGameLibraryService.AddGameToLibraryAsync("nonexistent-user", game.Id);
@@ -230,7 +286,7 @@
                 UserName = "testuser"
             };
 
-            await SeedUser(user);
+            await SeedUserAsync(user);
 
             // Act
             bool result = await userGameLibraryService.AddGameToLibraryAsync(user.Id, 999);
@@ -240,8 +296,33 @@
             Assert.That(await dbContext.UserGameLibrary.CountAsync(), Is.Zero);
         }
 
+        [TestCase("")]
+        [TestCase(" ")]
+        [TestCase(null)]
+        public async Task AddGameToLibraryAsyncShouldReturnFalseWhenUserIdIsInvalid(string? userId)
+        {
+            // Act
+            bool result = await userGameLibraryService.AddGameToLibraryAsync(userId!, 1);
+
+            // Assert
+            Assert.That(result, Is.False);
+            Assert.That(await dbContext.UserGameLibrary.CountAsync(), Is.Zero);
+        }
+
+        [TestCase(0)]
+        [TestCase(-1)]
+        public async Task AddGameToLibraryAsyncShouldReturnFalseWhenGameIdIsInvalid(int gameId)
+        {
+            // Act
+            bool result = await userGameLibraryService.AddGameToLibraryAsync("user-1", gameId);
+
+            // Assert
+            Assert.That(result, Is.False);
+            Assert.That(await dbContext.UserGameLibrary.CountAsync(), Is.Zero);
+        }
+
         [Test]
-        public async Task IsInLibraryAsyncShouldReturnTrueWhenGameExists()
+        public async Task IsInLibraryAsyncShouldReturnTrueWhenGameIsInUsersLibrary()
         {
             // Arrange
             IdentityUser user = new IdentityUser
@@ -250,16 +331,16 @@
                 UserName = "testuser"
             };
 
-            await SeedUser(user);
+            await SeedUserAsync(user);
 
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
-            await SeedGenre(genre);
+            await SeedGenreAsync(genre);
 
             Game game = GameTestDataFactory.CreateGame(1, "Witcher 3", genre.Id);
             game.Genre = genre;
-            await SeedGame(game);
+            await SeedGameAsync(game);
 
-            await SeedGameLibrary(new UserGameLibrary
+            await SeedGameLibraryAsync(new UserGameLibrary
             {
                 UserId = user.Id,
                 GameId = game.Id,
@@ -274,7 +355,7 @@
         }
 
         [Test]
-        public async Task IsInLibraryAsyncShouldReturnFalseWhenGameDoesNotExist()
+        public async Task IsInLibraryAsyncShouldReturnFalseWhenGameIsNotInUsersLibrary()
         {
             // Arrange
             IdentityUser user = new IdentityUser
@@ -283,7 +364,7 @@
                 UserName = "testuser"
             };
 
-            await SeedUser(user);
+            await SeedUserAsync(user);
 
             // Act
             bool result = await userGameLibraryService.IsInLibraryAsync(user.Id, 1);
@@ -292,8 +373,31 @@
             Assert.That(result, Is.False);
         }
 
+        [TestCase("")]
+        [TestCase(" ")]
+        [TestCase(null)]
+        public async Task IsInLibraryAsyncShouldReturnFalseWhenUserIdIsInvalid(string? userId)
+        {
+            // Act
+            bool result = await userGameLibraryService.IsInLibraryAsync(userId!, 1);
+
+            // Assert
+            Assert.That(result, Is.False);
+        }
+
+        [TestCase(0)]
+        [TestCase(-1)]
+        public async Task IsInLibraryAsyncShouldReturnFalseWhenGameIdIsInvalid(int gameId)
+        {
+            // Act
+            bool result = await userGameLibraryService.IsInLibraryAsync("user-1", gameId);
+
+            // Assert
+            Assert.That(result, Is.False);
+        }
+
         [Test]
-        public async Task RemoveFromLibraryAsyncShouldRemoveGameWhenItExists()
+        public async Task RemoveFromLibraryAsyncShouldRemoveGameAndAssociatedRecords()
         {
             // Arrange
             IdentityUser user = new IdentityUser
@@ -302,32 +406,62 @@
                 UserName = "testuser"
             };
 
-            await SeedUser(user);
+
+            await SeedUserAsync(user);
 
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
-            await SeedGenre(genre);
+            await SeedGenreAsync(genre);
 
             Game game = GameTestDataFactory.CreateGame(1, "Witcher 3", genre.Id);
             game.Genre = genre;
-            await SeedGame(game);
 
-            await SeedGameLibrary(new UserGameLibrary
+            await SeedGameAsync(game);
+
+            await SeedGameLibraryAsync(new UserGameLibrary
             {
                 UserId = user.Id,
                 GameId = game.Id,
                 Game = game
             });
 
+            await dbContext.UserPlayedGames.AddAsync(new UserPlayedGame
+            {
+                UserId = user.Id,
+                GameId = game.Id,
+                Game = game
+            });
+
+            await dbContext.UserGameToPlayNext.AddAsync(new UserGameToPlayNext
+            {
+                UserId = user.Id,
+                GameId = game.Id,
+                Game = game
+            });
+
+            await dbContext.UserGameRatings.AddAsync(new UserGameRating
+            {
+                UserId = user.Id,
+                GameId = game.Id,
+                Game = game,
+                Rating = 5
+            });
+
+            await dbContext.SaveChangesAsync();
+
             // Act
             bool result = await userGameLibraryService.RemoveFromLibraryAsync(user.Id, game.Id);
 
             // Assert
             Assert.That(result, Is.True);
+
             Assert.That(await dbContext.UserGameLibrary.CountAsync(), Is.Zero);
+            Assert.That(await dbContext.UserPlayedGames.CountAsync(), Is.Zero);
+            Assert.That(await dbContext.UserGameToPlayNext.CountAsync(), Is.Zero);
+            Assert.That(await dbContext.UserGameRatings.CountAsync(), Is.Zero);
         }
 
         [Test]
-        public async Task RemoveFromLibraryAsyncShouldReturnFalseWhenGameDoesNotExist()
+        public async Task RemoveFromLibraryAsyncShouldReturnFalseWhenGameIsNotInUsersLibrary()
         {
             // Arrange
             IdentityUser user = new IdentityUser
@@ -336,10 +470,35 @@
                 UserName = "testuser"
             };
 
-            await SeedUser(user);
+            await SeedUserAsync(user);
 
             // Act
             bool result = await userGameLibraryService.RemoveFromLibraryAsync(user.Id, 1);
+
+            // Assert
+            Assert.That(result, Is.False);
+            Assert.That(await dbContext.UserGameLibrary.CountAsync(), Is.Zero);
+        }
+
+        [TestCase("")]
+        [TestCase(" ")]
+        [TestCase(null)]
+        public async Task RemoveFromLibraryAsyncShouldReturnFalseWhenUserIdIsInvalid(string? userId)
+        {
+            // Act
+            bool result = await userGameLibraryService.RemoveFromLibraryAsync(userId!, 1);
+
+            // Assert
+            Assert.That(result, Is.False);
+            Assert.That(await dbContext.UserGameLibrary.CountAsync(), Is.Zero);
+        }
+
+        [TestCase(0)]
+        [TestCase(-1)]
+        public async Task RemoveFromLibraryAsyncShouldReturnFalseWhenGameIdIsInvalid(int gameId)
+        {
+            // Act
+            bool result = await userGameLibraryService.RemoveFromLibraryAsync("user-1", gameId);
 
             // Assert
             Assert.That(result, Is.False);
@@ -362,11 +521,11 @@
                 UserName = "anotheruser"
             };
 
-            await SeedUser(user);
-            await SeedUser(anotherUser);
+            await SeedUserAsync(user);
+            await SeedUserAsync(anotherUser);
 
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
-            await SeedGenre(genre);
+            await SeedGenreAsync(genre);
 
             Game favouriteGame = GameTestDataFactory.CreateGame(1, "Witcher 3", genre.Id);
             favouriteGame.Genre = genre;
@@ -374,10 +533,10 @@
             Game regularGame = GameTestDataFactory.CreateGame(2, "Baldur's Gate 3", genre.Id);
             regularGame.Genre = genre;
 
-            await SeedGame(favouriteGame);
-            await SeedGame(regularGame);
+            await SeedGameAsync(favouriteGame);
+            await SeedGameAsync(regularGame);
 
-            await SeedGameLibrary(new UserGameLibrary
+            await SeedGameLibraryAsync(new UserGameLibrary
             {
                 UserId = user.Id,
                 GameId = favouriteGame.Id,
@@ -385,7 +544,7 @@
                 IsFavourite = true
             });
 
-            await SeedGameLibrary(new UserGameLibrary
+            await SeedGameLibraryAsync(new UserGameLibrary
             {
                 UserId = user.Id,
                 GameId = regularGame.Id,
@@ -393,7 +552,7 @@
                 IsFavourite = false
             });
 
-            await SeedGameLibrary(new UserGameLibrary
+            await SeedGameLibraryAsync(new UserGameLibrary
             {
                 UserId = anotherUser.Id,
                 GameId = favouriteGame.Id,
@@ -419,17 +578,17 @@
                 UserName = "testuser"
             };
 
-            await SeedUser(user);
+            await SeedUserAsync(user);
 
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
-            await SeedGenre(genre);
+            await SeedGenreAsync(genre);
 
             Game game = GameTestDataFactory.CreateGame(1, "Witcher 3", genre.Id);
             game.Genre = genre;
 
-            await SeedGame(game);
+            await SeedGameAsync(game);
 
-            await SeedGameLibrary(new UserGameLibrary
+            await SeedGameLibraryAsync(new UserGameLibrary
             {
                 UserId = user.Id,
                 GameId = game.Id,
@@ -445,6 +604,64 @@
         }
 
         [Test]
+        public async Task GetFavouriteGamesAsyncShouldReturnAverageRatingAndRatingCount()
+        {
+            // Arrange
+            IdentityUser user = new IdentityUser 
+            {
+                Id = "user-1", UserName = "testuser" 
+            };
+
+            IdentityUser anotherUser = new IdentityUser
+            {
+                Id = "user-2",
+                UserName = "anotheruser"
+            };
+
+            IdentityUser thirdUser = new IdentityUser
+            {
+                Id = "user-3",
+                UserName = "thirduser"
+            };
+
+            await SeedUserAsync(user);
+            await SeedUserAsync(anotherUser);
+            await SeedUserAsync(thirdUser);
+
+
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            await SeedGenreAsync(genre);
+
+            Game game = GameTestDataFactory.CreateGame(1, "Witcher 3", genre.Id);
+            game.Genre = genre;
+            await SeedGameAsync(game);
+
+            await SeedGameLibraryAsync(new UserGameLibrary
+            {
+                UserId = user.Id,
+                GameId = game.Id,
+                Game = game,
+                IsFavourite = true
+            });
+
+            await dbContext.UserGameRatings.AddRangeAsync(
+                new UserGameRating { UserId = "user-1", GameId = game.Id, Game = game, Rating = 5 },
+                new UserGameRating { UserId = "user-2", GameId = game.Id, Game = game, Rating = 4 },
+                new UserGameRating { UserId = "user-3", GameId = game.Id, Game = game, Rating = 3 });
+
+            await dbContext.SaveChangesAsync();
+
+            // Act
+            IEnumerable<GameDto> result = await userGameLibraryService.GetFavouriteGamesAsync(user.Id);
+
+            // Assert
+            GameDto gameDto = result.Single();
+
+            Assert.That(gameDto.AverageRating, Is.EqualTo(4.0m));
+            Assert.That(gameDto.RatingCount, Is.EqualTo(3));
+        }
+
+        [Test]
         public async Task ToggleFavouriteAsyncShouldSetFavouriteToTrue()
         {
             // Arrange
@@ -454,17 +671,17 @@
                 UserName = "testuser"
             };
 
-            await SeedUser(user);
+            await SeedUserAsync(user);
 
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
-            await SeedGenre(genre);
+            await SeedGenreAsync(genre);
 
             Game game = GameTestDataFactory.CreateGame(1, "Witcher 3", genre.Id);
             game.Genre = genre;
 
-            await SeedGame(game);
+            await SeedGameAsync(game);
 
-            await SeedGameLibrary(new UserGameLibrary
+            await SeedGameLibraryAsync(new UserGameLibrary
             {
                 UserId = user.Id,
                 GameId = game.Id,
@@ -494,17 +711,17 @@
                 UserName = "testuser"
             };
 
-            await SeedUser(user);
+            await SeedUserAsync(user);
 
             Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
-            await SeedGenre(genre);
+            await SeedGenreAsync(genre);
 
             Game game = GameTestDataFactory.CreateGame(1, "Witcher 3", genre.Id);
             game.Genre = genre;
 
-            await SeedGame(game);
+            await SeedGameAsync(game);
 
-            await SeedGameLibrary(new UserGameLibrary
+            await SeedGameLibraryAsync(new UserGameLibrary
             {
                 UserId = user.Id,
                 GameId = game.Id,
@@ -522,6 +739,66 @@
             Assert.That(result, Is.True);
             Assert.That(libraryEntry, Is.Not.Null);
             Assert.That(libraryEntry!.IsFavourite, Is.False);
+        }
+
+        [Test]
+        public async Task ToggleFavouriteAsyncShouldReturnFalseWhenGameIsNotInLibrary()
+        {
+            // Arrange
+            IdentityUser user = new IdentityUser
+            {
+                Id = "user-1",
+                UserName = "testuser"
+            };
+
+            await SeedUserAsync(user);
+
+            Genre genre = GameTestDataFactory.CreateGenre(1, "RPG");
+            await SeedGenreAsync(genre);
+
+            Game game = GameTestDataFactory.CreateGame(1, "Witcher 3", genre.Id);
+            game.Genre = genre;
+
+            await SeedGameAsync(game);
+
+            // Act
+            bool result = await userGameLibraryService.ToggleFavouriteAsync(user.Id, game.Id);
+
+            // Assert
+            Assert.That(result, Is.False);
+            Assert.That(await dbContext.UserGameLibrary
+                .AnyAsync(ugl => ugl.UserId == user.Id && ugl.GameId == game.Id), Is.False);
+        }
+
+        [TestCase("")]
+        [TestCase(" ")]
+        [TestCase(null)]
+        public async Task ToggleFavouriteAsyncShouldReturnFalseWhenUserIdIsInvalid(string? userId)
+        {
+            // Arrange
+            int gameId = 1;
+
+            // Act
+            bool result = await userGameLibraryService.ToggleFavouriteAsync(userId!, gameId);
+
+            // Assert
+            Assert.That(result, Is.False);
+            Assert.That(await dbContext.UserGameLibrary.CountAsync(), Is.Zero);
+        }
+
+        [TestCase(0)]
+        [TestCase(-1)]
+        public async Task ToggleFavouriteAsyncShouldReturnFalseWhenGameIdIsInvalid(int gameId)
+        {
+            // Arrange
+            string userId = "user-1";
+
+            // Act
+            bool result = await userGameLibraryService.ToggleFavouriteAsync(userId, gameId);
+
+            // Assert
+            Assert.That(result, Is.False);
+            Assert.That(await dbContext.UserGameLibrary.CountAsync(), Is.Zero);
         }
     }
 }

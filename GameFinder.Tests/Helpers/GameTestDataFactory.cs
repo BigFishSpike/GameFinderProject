@@ -13,7 +13,7 @@
             };
         }
 
-        public static Game CreateGame(int id, string name, int genreId, string? createdByUserId = null)
+        public static Game CreateGame(int id, string name, int genreId = 1, string? createdByUserId = null)
         {
             return new Game
             {
@@ -21,6 +21,15 @@
                 Name = name,
                 GenreId = genreId,
                 CreatedByUserId = createdByUserId
+            };
+        }
+        public static UserGameLibrary CreateUserGameLibrary(string userId, int gameId)
+        {
+            return new UserGameLibrary
+            {
+                UserId = userId,
+                GameId = gameId,
+                IsFavourite = false
             };
         }
     }

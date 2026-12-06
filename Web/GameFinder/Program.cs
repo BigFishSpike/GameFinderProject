@@ -53,6 +53,13 @@ namespace GameFinder
                 UserManager<IdentityUser> userManager = services.GetRequiredService<UserManager<IdentityUser>>();
 
                 await IdentitySeeder.SeedRolesAndAdminAsync(roleManager, userManager, builder.Configuration);
+
+                if (app.Environment.IsDevelopment())
+                {
+                    await IdentitySeeder.SeedDemoUsersAsync(userManager);
+
+                    await DemoDataSeeder.SeedAsync(services.GetRequiredService<GameFinderDbContext>(), userManager);
+                }
             }
 
             // Configure the HTTP request pipeline.
